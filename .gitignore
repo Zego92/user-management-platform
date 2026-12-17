@@ -1,0 +1,10 @@
+# Private planning notes, never published (docs/ itself is public)
+docs/private/
+
+.claude
+.idea
+
+graphify-out
+graphify-local.sh
+GRAPGIFY.md
+.graphifyignore
