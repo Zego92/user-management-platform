@@ -1,3 +1,15 @@
 packages:
   - apps/*
   - packages/*
+  - tests/e2e
+
+# pnpm runs no dependency install scripts unless allowed here. These optional
+# native addons come from testcontainers (ssh2) and are not needed.
+allowBuilds:
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
+
+# Accepted advisories: add the GHSA id with a reason, never a blanket ignore.
+audit:
+  ignore: []

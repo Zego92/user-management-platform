@@ -8,10 +8,38 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel dev",
-    "build": "pnpm -r build",
-    "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "prepare": "husky",
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
+    "check:lint": "pnpm -r run lint",
+    "check:types": "pnpm -r run typecheck",
+    "check:unused": "knip",
+    "check:architecture": "depcruise apps tests/e2e --config .dependency-cruiser.cjs",
+    "check:audit": "pnpm audit --audit-level high",
+    "check:secrets": "scripts/checks/secrets.sh history",
+    "check:secrets:staged": "scripts/checks/secrets.sh staged",
+    "check:vulnerabilities": "scripts/checks/vulnerabilities.sh",
+    "check:dockerfiles": "scripts/checks/dockerfiles.sh",
+    "check:workflows": "scripts/checks/workflows.sh",
+    "test:unit": "pnpm -r run test:unit",
+    "test:integration": "pnpm --filter @ump/api test:integration",
+    "test:e2e": "pnpm --filter @ump/e2e test",
+    "test": "pnpm test:unit && pnpm test:integration && pnpm test:e2e",
+    "verify:commit": "pnpm check:types && pnpm check:lint && pnpm check:secrets:staged && pnpm test:unit",
+    "verify:push": "pnpm check:unused && pnpm check:architecture && pnpm check:audit && pnpm check:secrets && pnpm check:vulnerabilities && pnpm check:dockerfiles && pnpm check:workflows && pnpm test:integration && pnpm test:e2e",
+    "verify": "pnpm check:format && pnpm check:types && pnpm check:lint && pnpm test:unit && pnpm verify:push"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@types/node": "^26.6.12",
+    "dependency-cruiser": "^18.9.1",
+    "husky": "^9.1.7",
+    "knip": "^6.56.2",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3"
   }
 }
