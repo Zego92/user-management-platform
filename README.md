@@ -122,6 +122,12 @@ Git hooks and CI run the same scripts:
 
 `pnpm verify` runs everything CI runs. CodeQL runs in CI only.
 
+Lint fails on any use of a deprecated API and on parent-relative imports. Code
+outside the current folder is imported through the package alias: `@/` for `src`
+and `@tests/` for `tests`, or the package root in e2e. Imports within one folder
+stay `./`, so a module can be moved without touching its internals. The Nest CLI
+rewrites the aliases in the built output.
+
 | Layer         | Scope                                                                                                                    |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Unit          | services, guards, policies, error mapping (coverage threshold 85%)                                                       |

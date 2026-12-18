@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "rules": {
+    "import/no-relative-parent-imports": "error",
+    "typescript/no-deprecated": "error"
+  },
+  "env": {
+    "node": true
+  }
+}
