@@ -1,0 +1,30 @@
+import { Body, Controller, Post, Res } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { AuthRateLimited } from '../common/security/auth-rate-limit.js';
+import { AuthService } from './auth.service.js';
+import { AuthResponseDto, toAuthResponse } from './dto/auth-response.dto.js';
+import { SignUpDto } from './dto/sign-up.dto.js';
+import { Public } from './public.decorator.js';
+import { SessionCookie } from './session-cookie.js';
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly cookie: SessionCookie,
+  ) {}
+
+  @Public()
+  @AuthRateLimited()
+  @Post('signup')
+  async signUp(
+    @Body() dto: SignUpDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthResponseDto> {
+    const { user, session, token } = await this.auth.signUp(dto);
+    this.cookie.write(response, token, session.expiresAt);
+    return toAuthResponse(user, session);
+  }
+}
