@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Secret scanning with Gitleaks.
-#   staged   only what is about to be committed (pre-commit)
-#   history  every commit in the repository (pre-push, CI)
 
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/docker-tool.sh"

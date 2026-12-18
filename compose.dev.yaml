@@ -1,0 +1,55 @@
+name: ump-dev
+
+x-workspace: &workspace
+  build:
+    context: .
+    dockerfile: infrastructure/docker/dev.Dockerfile
+  init: true
+  volumes:
+    - .:/repo
+    - /repo/node_modules
+    - /repo/apps/api/node_modules
+    - /repo/apps/web/node_modules
+    - /repo/tests/e2e/node_modules
+
+services:
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ump}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ump}
+      POSTGRES_DB: ${POSTGRES_DB:-ump}
+    ports:
+      - '${DB_PORT:-5432}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    <<: *workspace
+    command: pnpm --filter @ump/api dev
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ump}:${POSTGRES_PASSWORD:-ump}@db:5432/${POSTGRES_DB:-ump}
+    ports:
+      - '${API_PORT:-3000}:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *workspace
+    command: pnpm --filter @ump/web dev --host 0.0.0.0 --port 5173 --strictPort
+    environment:
+      API_PROXY_TARGET: http://api:3000
+    ports:
+      - '${WEB_DEV_PORT:-5173}:5173'
+    depends_on:
+      - api
+
+volumes:
+  db-data:

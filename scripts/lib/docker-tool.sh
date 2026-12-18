@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Runs a pinned CLI tool in Docker against the repository, mounted read-only.
-# The same images run locally (git hooks) and in CI, so results match.
-# Bump a version here and nowhere else.
 
 set -euo pipefail
 
@@ -13,7 +10,6 @@ readonly ACTIONLINT_IMAGE="rhysd/actionlint:1.7.12"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 readonly REPO_ROOT
 
-# docker_tool <image> [docker run options...] -- <tool args...>
 docker_tool() {
   local image="$1"
   shift

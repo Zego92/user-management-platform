@@ -1,7 +1,5 @@
 import { defineConfig } from 'vitest/config';
 
-// Integration tests: the real Nest app over HTTP (supertest) against a real
-// PostgreSQL started once per run by Testcontainers. Requires a Docker daemon.
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {

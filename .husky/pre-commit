@@ -1,4 +1,2 @@
-# Fast checks only. Staged files are formatted in place, then the whole
-# repo is type-checked, linted and unit-tested. Heavy checks run on pre-push.
 pnpm exec lint-staged
 pnpm verify:commit

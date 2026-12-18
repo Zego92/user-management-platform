@@ -1,8 +1,3 @@
-// Architecture boundaries for the monorepo. Layer rules for apps/api
-// (controller -> service -> repository, domain without framework imports)
-// are added together with the first business modules.
-
-/** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
     {

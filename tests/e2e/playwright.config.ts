@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { API_PORT, API_URL, WEB_PORT, WEB_URL, isCI } from './env.ts';
 
-// Browser E2E: builds and serves the real api and web apps, then drives the UI.
 export default defineConfig({
   testDir: './specs',
   fullyParallel: true,
@@ -19,7 +18,7 @@ export default defineConfig({
     {
       command:
         'pnpm --filter @ump/api build && pnpm --filter @ump/api start:prod',
-      url: API_URL,
+      url: `${API_URL}/health/live`,
       env: { PORT: String(API_PORT) },
       reuseExistingServer: !isCI,
       timeout: 120_000,

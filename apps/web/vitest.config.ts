@@ -1,7 +1,6 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import viteConfig from './vite.config.ts';
 
-// Component tests: React components rendered in jsdom with Testing Library.
 export default mergeConfig(
   viteConfig,
   defineConfig({

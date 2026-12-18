@@ -1,3 +1,1 @@
-# Full gate: static analysis, security scans, integration and e2e tests.
-# Requires a running Docker daemon.
 pnpm verify:push

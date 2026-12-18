@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitest/config';
 
-// Unit tests: fast, no I/O, colocated with the code as *.spec.ts.
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
@@ -10,11 +9,10 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      // Wiring and thin HTTP adapters are verified by integration tests;
-      // unit coverage targets services and domain logic.
       exclude: [
         'src/**/*.spec.ts',
         'src/main.ts',
+        'src/app.setup.ts',
         'src/**/*.module.ts',
         'src/**/*.controller.ts',
       ],

@@ -9,8 +9,8 @@ test('web app renders the start page', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('api responds on the root route', async ({ request }) => {
-  const response = await request.get(API_URL);
+test('api responds under /api', async ({ request }) => {
+  const response = await request.get(`${API_URL}/api`);
 
   expect(response.ok()).toBe(true);
   expect(await response.text()).toBe('Hello World!');

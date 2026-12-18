@@ -1,4 +1,3 @@
-# Private planning notes, never published (docs/ itself is public)
 docs/private/
 
 .claude
@@ -9,30 +8,26 @@ graphify-local.sh
 GRAPGIFY.md
 .graphifyignore
 
-# Dependencies
 node_modules/
 .pnpm-store/
 
-# Build output and caches
 dist/
 build/
 *.tsbuildinfo
 .eslintcache
 .vite/
 
-# Tests
 coverage/
 playwright-report/
 test-results/
 blob-report/
 
-# Environment and secrets
 .env
 .env.*
 !.env.example
 
-# OS and editors
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
 *.log
+CLAUDE.md
