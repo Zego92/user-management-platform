@@ -106,9 +106,10 @@ folders: `apps/api/tests/` for integration tests with their factories and helper
 
 Entries in `.trivyignore` expire, after which the scan fails again and the risk is re-assessed.
 
-| ID             | Expires    | Reason                                                                                                                                                                                                                     |
-| -------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CVE-2026-38754 | 2027-02-01 | BusyBox shell DoS in the nginx-unprivileged base image. The fix is not in the Alpine 3.24 repository the image is built on, and BusyBox is needed by the nginx entrypoint. The container runs no shell on untrusted input. |
+| ID              | Expires    | Reason                                                                                                                                                                                                                              |
+| --------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CVE-2026-38754  | 2027-02-01 | BusyBox shell DoS in the nginx-unprivileged base image. The fix is not in the Alpine 3.24 repository the image is built on, and BusyBox is needed by the nginx entrypoint. The container runs no shell on untrusted input.          |
+| CVE-2026-124747 | 2027-02-01 | BusyBox wget heap overflow on FTP resume, in both images (Alpine 3.24 and 3.25). The fixed BusyBox is not yet in either stable Alpine repository. BusyBox wget runs only in the HEALTHCHECK, over HTTP to loopback; no FTP is used. |
 
 Transitive `effect` is pinned to a patched 3.x release through `overrides` in
 `pnpm-workspace.yaml` (GHSA-7589-6fvf-x4pw, pulled in by the Prisma CLI).

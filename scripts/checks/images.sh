@@ -5,7 +5,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/docker-tool.sh"
 
 for app in api web; do
   image="ump-$app:scan"
-  docker build --quiet --file "$REPO_ROOT/apps/$app/Dockerfile" --tag "$image" "$REPO_ROOT" >/dev/null
+  docker build --quiet --pull --no-cache-filter production \
+    --file "$REPO_ROOT/apps/$app/Dockerfile" --tag "$image" "$REPO_ROOT" >/dev/null
 
   docker_tool "$TRIVY_IMAGE" \
     --volume ump-trivy-cache:/cache \
