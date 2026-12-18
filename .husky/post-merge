@@ -1,0 +1,1 @@
+scripts/hooks/sync-after-update.sh ORIG_HEAD HEAD

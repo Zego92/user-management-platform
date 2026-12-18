@@ -41,6 +41,11 @@ so edits apply without restarting containers. Ports come from `.env` (see
 `.env.example`) if the defaults are taken. After changing `prisma/schema.prisma`, run
 `pnpm --filter @ump/api db:migrate`.
 
+After `git pull`, `git pull --rebase` or a branch switch, git hooks keep the local
+environment in sync: a changed lockfile triggers `pnpm install`, changed Prisma files
+regenerate the client and apply new migrations to the running dev database. The hooks
+only touch the local dev stack; set `HUSKY=0` to skip them.
+
 ## API
 
 Base path `/api/v1`. Errors follow RFC 9457 (`application/problem+json`). The OpenAPI

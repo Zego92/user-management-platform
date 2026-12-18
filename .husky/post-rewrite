@@ -1,0 +1,3 @@
+if [ "$1" = "rebase" ]; then
+  scripts/hooks/sync-after-update.sh ORIG_HEAD HEAD
+fi
