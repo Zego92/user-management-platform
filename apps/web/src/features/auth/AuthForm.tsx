@@ -3,7 +3,7 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import type { FormEventHandler, ReactNode } from 'react';
+import type { ReactNode, SubmitEventHandler } from 'react';
 import { Link as RouterLink } from 'react-router';
 
 export function AuthForm({
@@ -19,7 +19,7 @@ export function AuthForm({
   submitLabel: string;
   submitting: boolean;
   error: string | undefined;
-  onSubmit: FormEventHandler<HTMLFormElement>;
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
   footer: { text: string; linkLabel: string; to: string };
   children: ReactNode;
 }) {
