@@ -12,6 +12,7 @@ node_modules/
 .pnpm-store/
 
 dist/
+apps/api/src/generated/
 build/
 *.tsbuildinfo
 .eslintcache

@@ -4,9 +4,16 @@ packages:
   - tests/e2e
 
 allowBuilds:
+  '@prisma/engines': false
+  '@scarf/scarf': false
   cpu-features: false
+  esbuild: false
+  prisma: false
   protobufjs: false
   ssh2: false
 
 audit:
   ignore: []
+
+overrides:
+  effect: ^3.22.6
