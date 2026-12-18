@@ -10,6 +10,7 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "tests/e2e": {
+      "entry": ["specs/*.setup.ts"],
       "project": ["**/*.ts"]
     }
   }

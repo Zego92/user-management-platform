@@ -2,6 +2,10 @@ import { fileURLToPath } from 'node:url';
 
 export const isCI = Boolean(process.env['CI']);
 
+export const ADMIN_STATE = fileURLToPath(
+  new URL('.auth/admin.json', import.meta.url),
+);
+
 export const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 export const COMPOSE_PROJECT = 'ump-e2e';
 
