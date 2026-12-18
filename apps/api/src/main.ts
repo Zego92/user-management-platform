@@ -1,9 +1,14 @@
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { configureApp } from './app.setup.js';
+import { AppConfig } from './config/app-config.js';
 
 async function bootstrap() {
-  const app = configureApp(await NestFactory.create(AppModule));
-  await app.listen(process.env['PORT'] ?? 3000, '0.0.0.0');
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bufferLogs: true,
+  });
+  configureApp(app);
+  await app.listen(app.get(AppConfig).get('PORT'), '0.0.0.0');
 }
 await bootstrap();
