@@ -1,7 +1,9 @@
 import {
   ArgumentsHost,
   ForbiddenException,
+  HttpException,
   HttpStatus,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
@@ -77,6 +79,17 @@ describe('toProblemDetails', () => {
     ).toBe('a; b');
   });
 
+  it('omits detail when an HTTP error carries no message and names unknown statuses generically', () => {
+    expect(
+      toProblemDetails(new HttpException({ reason: 'internal' }, 499), '/x'),
+    ).toStrictEqual({
+      type: 'about:blank',
+      title: 'Error',
+      status: 499,
+      instance: '/x',
+    });
+  });
+
   it('hides internals of unexpected errors', () => {
     expect(toProblemDetails(new Error('db password leaked'), '/x')).toEqual({
       type: 'about:blank',
@@ -88,17 +101,26 @@ describe('toProblemDetails', () => {
   });
 });
 
+function httpHost() {
+  const json = vi.fn();
+  const type = vi.fn(() => ({ json }));
+  const status = vi.fn(() => ({ type }));
+  const host = {
+    switchToHttp: () => ({
+      getRequest: () => ({ originalUrl: '/api/v1/users' }),
+      getResponse: () => ({ status }),
+    }),
+  } as unknown as ArgumentsHost;
+  return { host, status, type, json };
+}
+
 describe('ProblemDetailsFilter', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('writes problem+json with the mapped status', () => {
-    const json = vi.fn();
-    const type = vi.fn(() => ({ json }));
-    const status = vi.fn(() => ({ type }));
-    const host = {
-      switchToHttp: () => ({
-        getRequest: () => ({ originalUrl: '/api/v1/users' }),
-        getResponse: () => ({ status }),
-      }),
-    } as unknown as ArgumentsHost;
+    const { host, status, type, json } = httpHost();
 
     new ProblemDetailsFilter().catch(new SampleConflict('x'), host);
 
@@ -106,6 +128,24 @@ describe('ProblemDetailsFilter', () => {
     expect(type).toHaveBeenCalledWith('application/problem+json');
     expect(json).toHaveBeenCalledWith(
       expect.objectContaining({ instance: '/api/v1/users' }),
+    );
+  });
+
+  it('logs server errors with their cause and keeps client errors out of the log', () => {
+    const log = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => {});
+    const failure = new Error('db password leaked');
+
+    new ProblemDetailsFilter().catch(new SampleConflict('x'), httpHost().host);
+    expect(log).not.toHaveBeenCalled();
+
+    const { host, status, json } = httpHost();
+    new ProblemDetailsFilter().catch(failure, host);
+    expect(log).toHaveBeenCalledWith(failure);
+    expect(status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({ detail: 'An unexpected error occurred.' }),
     );
   });
 });

@@ -53,9 +53,9 @@ export class AuthService {
 
   async signIn(dto: SignInDto): Promise<IssuedSession> {
     const user = await this.users.findByEmail(dto.email);
-    const valid = user
-      ? await this.passwords.verify(user.passwordHash, dto.password)
-      : await this.passwords.verifyAgainstDummy(dto.password);
+    const valid = await (user
+      ? this.passwords.verify(user.passwordHash, dto.password)
+      : this.passwords.verifyAgainstDummy(dto.password));
     if (!user || !valid) throw new InvalidCredentialsError();
 
     return this.prisma.$transaction(async (tx) => {
