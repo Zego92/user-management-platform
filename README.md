@@ -2,8 +2,6 @@
 
 Back-office user management system: NestJS API, React dashboard, PostgreSQL.
 
-Work in progress: the API is complete, the dashboard is next.
-
 ## Prerequisites
 
 - Docker with Compose v2 (required for the stack, integration and e2e tests, security checks)
@@ -45,6 +43,34 @@ After `git pull`, `git pull --rebase` or a branch switch, git hooks keep the loc
 environment in sync: a changed lockfile triggers `pnpm install`, changed Prisma files
 regenerate the client and apply new migrations to the running dev database. The hooks
 only touch the local dev stack; set `HUSKY=0` to skip them.
+
+## Web app
+
+React 19 with Material UI, React Router, TanStack Query and React Hook Form with Zod.
+
+- Without a session `/` opens sign-up; sign-up and sign-in link to each other. Sign-up
+  checks that both passwords match before calling the API.
+- Signing in or up opens the dashboard at `/users`, which greets the user
+  (`Hello, <first name>`) and is only reachable with a session. Log out ends the session
+  and returns to sign-in. An expired session sends any page back to sign-in.
+- The dashboard lists six users per page (the page lives in the URL), and creates,
+  edits and deletes users in dialogs. The UI mirrors the domain rules: names of
+  inactive users are locked, and your own account cannot be deactivated or deleted.
+- Light and dark themes follow the system until the user picks one; the choice is stored
+  in `localStorage` and applied before the first paint by `public/color-scheme.js`. It is
+  an external file because the production CSP allows no inline scripts.
+
+Source layout of `apps/web/src`: `app/` (providers), `config/` (theme, query client),
+`routes/` (route table and guards), `layouts/`, `pages/` (one per route), `features/`
+(forms, tables and dialogs grouped by domain), `api/` (typed client and query hooks)
+and `shared/` (cross-cutting UI and validation).
+
+The API client is typed from `packages/contracts/openapi.json`: `openapi-typescript`
+generates the types on install, `openapi-fetch` makes the calls. Server field errors from
+problem details are shown on the matching form fields.
+
+Decisions: [client state without a global store](docs/adr/0001-client-state-without-a-global-store.md),
+[typed API client from the OpenAPI contract](docs/adr/0002-typed-api-client-from-the-openapi-contract.md).
 
 ## API
 
@@ -96,16 +122,19 @@ Git hooks and CI run the same scripts:
 
 `pnpm verify` runs everything CI runs. CodeQL runs in CI only.
 
-| Layer       | Scope                                                                |
-| ----------- | -------------------------------------------------------------------- |
-| Unit        | services, guards, policies, error mapping (coverage threshold 85%)   |
-| Integration | every endpoint against PostgreSQL in Testcontainers, including races |
-| E2E         | Playwright against the production compose stack behind nginx         |
+| Layer         | Scope                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Unit          | services, guards, policies, error mapping (coverage threshold 85%)                                                       |
+| Component     | web pages and dialogs with MSW-mocked API (coverage threshold 70%)                                                       |
+| Integration   | every endpoint against PostgreSQL in Testcontainers, including races                                                     |
+| E2E           | every PDF scenario in Playwright against the production compose stack                                                    |
+| Accessibility | axe-core WCAG 2.2 AA on every page and dialog in both themes, keyboard-only sign-in, dialog focus handling, 375px layout |
 
-Unit and component tests sit next to the code they test (`*.spec.ts`, `*.spec.tsx`),
-the NestJS and Vite convention. Tests that exercise a whole app live in `tests/`
-folders: `apps/api/tests/` for integration tests with their factories and helpers,
-`tests/e2e/` at the root for the browser suite. Production builds exclude both.
+Source folders contain no tests. Each app keeps them in `tests/`, mirroring `src`:
+`apps/api/tests/{unit,integration}` with factories and helpers, and
+`apps/web/tests/{unit,component}` with MSW support; the browser suite lives in
+`tests/e2e/` at the root. Tests import sources through the `@/` alias, and production
+builds exclude them.
 
 ### Accepted security risks
 
