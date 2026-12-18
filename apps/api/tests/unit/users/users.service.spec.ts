@@ -119,6 +119,20 @@ describe('UsersService', () => {
       );
     });
 
+    it('lets an inactive user change email and passes only that field', async () => {
+      const { service, repository } = setup(
+        user({ status: UserStatus.INACTIVE }),
+      );
+
+      await service.update('admin', 'user-1', { email: 'ada@new.example' });
+
+      expect(repository.update).toHaveBeenCalledWith(
+        'user-1',
+        { email: 'ada@new.example' },
+        { requireActive: false },
+      );
+    });
+
     it('fails with not-found before touching an unknown user', async () => {
       const { service, repository } = setup(null);
 
