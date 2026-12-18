@@ -8,6 +8,7 @@ allowBuilds:
   '@scarf/scarf': false
   cpu-features: false
   esbuild: false
+  msw: false
   prisma: false
   protobufjs: false
   ssh2: false

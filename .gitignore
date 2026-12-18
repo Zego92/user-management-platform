@@ -12,7 +12,9 @@ node_modules/
 .pnpm-store/
 
 dist/
+dist-dev/
 apps/api/src/generated/
+packages/contracts/generated/
 build/
 *.tsbuildinfo
 .eslintcache
@@ -22,6 +24,7 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
+tests/e2e/.auth/
 
 .env
 .env.*

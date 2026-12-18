@@ -27,6 +27,11 @@ if touched '^pnpm-lock\.yaml$'; then
   fi
 fi
 
+if touched '^packages/contracts/openapi\.json$'; then
+  say "API contract changed, regenerating client types"
+  pnpm --filter @ump/contracts generate >/dev/null || say "type generation failed, run: pnpm --filter @ump/contracts generate"
+fi
+
 if touched '^apps/api/prisma/'; then
   say "database schema changed, regenerating the Prisma client"
   pnpm --filter @ump/api db:generate >/dev/null || say "prisma generate failed, run: pnpm --filter @ump/api db:generate"
