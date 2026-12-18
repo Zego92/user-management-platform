@@ -28,6 +28,7 @@ export default defineConfig({
         'src/users/user.mapper.ts',
       ],
       reporter: ['text', 'text-summary', 'lcov'],
+      skipFull: true,
       thresholds: {
         lines: 85,
         functions: 85,
