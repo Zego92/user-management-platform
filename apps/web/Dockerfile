@@ -9,12 +9,15 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY tests/e2e/package.json tests/e2e/
+COPY packages/contracts/package.json packages/contracts/
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --ignore-scripts --filter @ump/web
+    pnpm install --frozen-lockfile --ignore-scripts --filter @ump/web...
 
 COPY tsconfig.base.json ./
+COPY packages/contracts/openapi.json packages/contracts/
 COPY apps/web apps/web
-RUN pnpm --filter @ump/web build
+RUN pnpm --filter @ump/contracts generate \
+ && pnpm --filter @ump/web build
 
 FROM nginxinc/nginx-unprivileged:1.31.7-alpine AS production
 USER root

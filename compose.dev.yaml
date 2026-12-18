@@ -11,6 +11,7 @@ x-workspace: &workspace
     - /repo/apps/api/node_modules
     - /repo/apps/web/node_modules
     - /repo/tests/e2e/node_modules
+    - /repo/packages/contracts/node_modules
 
 services:
   db:
@@ -53,7 +54,9 @@ services:
 
   web:
     <<: *workspace
-    command: pnpm --filter @ump/web dev --host 0.0.0.0 --port 5173 --strictPort
+    command: >-
+      sh -c "pnpm --filter @ump/contracts generate &&
+      pnpm --filter @ump/web dev --host 0.0.0.0 --port 5173 --strictPort"
     environment:
       API_PROXY_TARGET: http://api:3000
     ports:
