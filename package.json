@@ -21,6 +21,7 @@
     "check:types": "pnpm -r run typecheck",
     "check:unused": "knip",
     "check:architecture": "depcruise apps tests/e2e --config .dependency-cruiser.cjs",
+    "check:openapi": "pnpm --filter @ump/api openapi && prettier --write packages/contracts/openapi.json && git diff --exit-code -- packages/contracts/openapi.json",
     "check:audit": "pnpm audit --audit-level high",
     "check:secrets": "scripts/checks/secrets.sh history",
     "check:secrets:staged": "scripts/checks/secrets.sh staged",
@@ -33,7 +34,7 @@
     "test:e2e": "pnpm --filter @ump/e2e test",
     "test": "pnpm test:unit && pnpm test:integration && pnpm test:e2e",
     "verify:commit": "pnpm check:types && pnpm check:lint && pnpm check:secrets:staged && pnpm test:unit",
-    "verify:push": "pnpm check:unused && pnpm check:architecture && pnpm check:audit && pnpm check:secrets && pnpm check:vulnerabilities && pnpm check:dockerfiles && pnpm check:images && pnpm check:workflows && pnpm test:integration && pnpm test:e2e",
+    "verify:push": "pnpm check:unused && pnpm check:architecture && pnpm check:openapi && pnpm check:audit && pnpm check:secrets && pnpm check:vulnerabilities && pnpm check:dockerfiles && pnpm check:images && pnpm check:workflows && pnpm test:integration && pnpm test:e2e",
     "verify": "pnpm check:format && pnpm check:types && pnpm check:lint && pnpm test:unit && pnpm verify:push"
   },
   "devDependencies": {

@@ -53,6 +53,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm check:unused
       - run: pnpm check:architecture
+      - run: pnpm check:openapi
       - run: pnpm check:workflows
 
   security:
