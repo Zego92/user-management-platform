@@ -6,12 +6,14 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'jsdom',
-      include: ['src/**/*.spec.{ts,tsx}'],
-      setupFiles: ['src/test/setup.ts'],
+      environmentOptions: { jsdom: { url: 'http://localhost.test' } },
+      execArgv: ['--no-experimental-webstorage'],
+      include: ['tests/**/*.spec.{ts,tsx}'],
+      setupFiles: ['tests/support/setup.ts'],
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{ts,tsx}'],
-        exclude: ['src/**/*.spec.{ts,tsx}', 'src/test/**', 'src/main.tsx'],
+        exclude: ['src/main.tsx'],
         reporter: ['text-summary', 'lcov'],
         thresholds: {
           lines: 70,
