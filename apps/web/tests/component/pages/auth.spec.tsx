@@ -1,0 +1,191 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { renderApp } from '../../support/render';
+import {
+  aSession,
+  aUser,
+  problem,
+  server,
+  signedIn,
+} from '../../support/server';
+
+const emptyPage = { items: [], page: 1, pageSize: 6, total: 0, totalPages: 0 };
+
+function usersListAvailable() {
+  server.use(http.get('*/api/v1/users', () => HttpResponse.json(emptyPage)));
+}
+
+describe('authentication pages', () => {
+  it('shows the sign-up page by default when there is no session', async () => {
+    signedIn(null);
+    const { router } = renderApp('/');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Create your account' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/sign-up');
+  });
+
+  it('moves between sign-up and sign-in', async () => {
+    signedIn(null);
+    const user = userEvent.setup();
+    renderApp('/sign-up');
+
+    await user.click(await screen.findByRole('link', { name: 'Sign in' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Create an account' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Create your account' }),
+    ).toBeInTheDocument();
+  });
+
+  it('checks that both passwords match before calling the API', async () => {
+    signedIn(null);
+    let requests = 0;
+    server.use(
+      http.post('*/api/v1/auth/signup', () => {
+        requests += 1;
+        return HttpResponse.json(aSession(), { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp('/sign-up');
+
+    await user.type(await screen.findByLabelText('Email'), 'grace@example.com');
+    await user.type(screen.getByLabelText('First name'), 'Grace');
+    await user.type(screen.getByLabelText('Last name'), 'Hopper');
+    await user.type(screen.getByLabelText('Password'), 'Password123!');
+    await user.type(screen.getByLabelText('Confirm password'), 'Password124!');
+    await user.click(screen.getByRole('button', { name: 'Sign up' }));
+
+    expect(
+      await screen.findByText('Passwords do not match.'),
+    ).toBeInTheDocument();
+    expect(requests).toBe(0);
+  });
+
+  it('signs up, sends no confirmation field and opens the dashboard', async () => {
+    signedIn(null);
+    usersListAvailable();
+    let body: unknown;
+    server.use(
+      http.post('*/api/v1/auth/signup', async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(
+          aSession(aUser({ firstName: 'Grace', email: 'grace@example.com' })),
+          { status: 201 },
+        );
+      }),
+    );
+    const user = userEvent.setup();
+    const { router } = renderApp('/sign-up');
+
+    await user.type(await screen.findByLabelText('Email'), 'grace@example.com');
+    await user.type(screen.getByLabelText('First name'), 'Grace');
+    await user.type(screen.getByLabelText('Last name'), 'Hopper');
+    await user.type(screen.getByLabelText('Password'), 'Password123!');
+    await user.type(screen.getByLabelText('Confirm password'), 'Password123!');
+    await user.click(screen.getByRole('button', { name: 'Sign up' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Hello, Grace' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/users');
+    expect(body).toEqual({
+      email: 'grace@example.com',
+      firstName: 'Grace',
+      lastName: 'Hopper',
+      password: 'Password123!',
+    });
+  });
+
+  it('maps a taken email to the email field', async () => {
+    signedIn(null);
+    server.use(
+      http.post('*/api/v1/auth/signup', () =>
+        problem(
+          409,
+          'email-already-taken',
+          'A user with this email already exists.',
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderApp('/sign-up');
+
+    await user.type(await screen.findByLabelText('Email'), 'taken@example.com');
+    await user.type(screen.getByLabelText('First name'), 'Grace');
+    await user.type(screen.getByLabelText('Last name'), 'Hopper');
+    await user.type(screen.getByLabelText('Password'), 'Password123!');
+    await user.type(screen.getByLabelText('Confirm password'), 'Password123!');
+    await user.click(screen.getByRole('button', { name: 'Sign up' }));
+
+    expect(
+      await screen.findByText('A user with this email already exists.'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+  });
+
+  it.each([
+    [401, 'invalid-credentials', 'Email or password is incorrect.'],
+    [403, 'user-inactive', 'Inactive users cannot create sessions.'],
+  ])('explains a failed sign-in (%i)', async (status, code, detail) => {
+    signedIn(null);
+    server.use(
+      http.post('*/api/v1/sessions', () => problem(status, code, detail)),
+    );
+    const user = userEvent.setup();
+    renderApp('/sign-in');
+
+    await user.type(await screen.findByLabelText('Email'), 'ada@example.com');
+    await user.type(screen.getByLabelText('Password'), 'whatever1');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(detail);
+  });
+
+  it('sends signed-in users away from the guest pages', async () => {
+    signedIn(aSession());
+    usersListAvailable();
+    const { router } = renderApp('/sign-in');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/users'));
+  });
+
+  it('protects the dashboard and logs out to the sign-in page', async () => {
+    signedIn(null);
+    const guest = renderApp('/users');
+    await waitFor(() =>
+      expect(guest.router.state.location.pathname).toBe('/sign-in'),
+    );
+    guest.unmount();
+
+    signedIn(aSession());
+    usersListAvailable();
+    let signedOut = false;
+    server.use(
+      http.delete('*/api/v1/sessions/current', () => {
+        signedOut = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    const member = renderApp('/users');
+
+    await user.click(await screen.findByRole('button', { name: 'Log out' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in' }),
+    ).toBeInTheDocument();
+    expect(member.router.state.location.pathname).toBe('/sign-in');
+    expect(signedOut).toBe(true);
+  });
+});
