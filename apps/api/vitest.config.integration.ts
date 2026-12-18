@@ -5,8 +5,9 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['test/integration/**/*.int-spec.ts'],
-    globalSetup: ['test/helpers/postgres.global-setup.ts'],
+    include: ['tests/integration/**/*.int-spec.ts'],
+    globalSetup: ['tests/helpers/postgres.global-setup.ts'],
+    fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 120_000,
   },

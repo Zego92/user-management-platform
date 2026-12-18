@@ -1,0 +1,113 @@
+import {
+  createTestApp,
+  type TestApp,
+  WEB_ORIGIN,
+} from '../helpers/test-app.js';
+
+describe('Platform', () => {
+  let t: TestApp;
+
+  beforeAll(async () => {
+    t = await createTestApp();
+  });
+
+  afterAll(async () => {
+    await t.close();
+  });
+
+  it('reports liveness and database readiness outside the API prefix', async () => {
+    await t.http
+      .get('/health/live')
+      .expect(200, { status: 'ok', info: {}, error: {}, details: {} });
+
+    const ready = await t.http.get('/health/ready').expect(200);
+    expect(ready.body.info.database.status).toBe('up');
+  });
+
+  it('serves the API only under /api/v1', async () => {
+    await t.http.get('/users').expect(404);
+    await t.http.get('/api/users').expect(404);
+    await t.http.get('/api/v1/users').expect(401);
+  });
+
+  it('answers errors as RFC 9457 problem details', async () => {
+    const response = await t.http.get('/api/v1/users').expect(401);
+
+    expect(response.headers['content-type']).toContain(
+      'application/problem+json',
+    );
+    expect(response.body).toEqual({
+      type: 'about:blank',
+      title: 'Unauthorized',
+      status: 401,
+      detail: 'Authentication required.',
+      instance: '/api/v1/users',
+    });
+  });
+
+  it('propagates a safe request id and generates one otherwise', async () => {
+    const echoed = await t.http
+      .get('/health/live')
+      .set('X-Request-Id', 'trace-123');
+    expect(echoed.headers['x-request-id']).toBe('trace-123');
+
+    const generated = await t.http
+      .get('/health/live')
+      .set('X-Request-Id', 'bad id with spaces');
+    expect(generated.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('sends security headers and hides the framework', async () => {
+    const response = await t.http.get('/health/live');
+
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['x-powered-by']).toBeUndefined();
+  });
+
+  it('rejects state-changing requests from foreign origins', async () => {
+    const response = await t.http
+      .post('/api/v1/sessions')
+      .set('Origin', 'https://evil.example')
+      .send({ email: 'a@example.com', password: 'whatever1' })
+      .expect(403);
+    expect(response.body.detail).toBe('Request origin is not allowed.');
+
+    await t.http
+      .post('/api/v1/sessions')
+      .set('Sec-Fetch-Site', 'cross-site')
+      .send({ email: 'a@example.com', password: 'whatever1' })
+      .expect(403);
+
+    await t.http
+      .post('/api/v1/sessions')
+      .set('Origin', WEB_ORIGIN)
+      .send({ email: 'a@example.com', password: 'whatever1' })
+      .expect(401);
+  });
+});
+
+describe('Platform rate limiting', () => {
+  let t: TestApp;
+
+  beforeAll(async () => {
+    t = await createTestApp({ AUTH_RATE_LIMIT_PER_MINUTE: '3' });
+  });
+
+  afterAll(async () => {
+    await t.close();
+  });
+
+  it('limits sign-in attempts per client', async () => {
+    const attempt = () =>
+      t.http
+        .post('/api/v1/sessions')
+        .set('Origin', WEB_ORIGIN)
+        .send({ email: 'nobody@example.com', password: 'whatever1' });
+
+    for (let i = 0; i < 3; i += 1) await attempt().expect(401);
+    const limited = await attempt().expect(429);
+    expect(limited.body.title).toBe('Too Many Requests');
+
+    await t.http.get('/health/live').expect(200);
+  });
+});
