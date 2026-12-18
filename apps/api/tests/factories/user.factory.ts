@@ -1,8 +1,8 @@
 import { faker } from '@faker-js/faker';
 import { hash } from '@node-rs/argon2';
-import type { PrismaService } from '../../src/database/prisma.service.js';
-import type { User } from '../../src/generated/prisma/client.js';
-import { UserStatus } from '../../src/generated/prisma/enums.js';
+import type { PrismaService } from '@/database/prisma.service.js';
+import type { User } from '@/generated/prisma/client.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
 
 export const DEFAULT_PASSWORD = 'Password123!';
 

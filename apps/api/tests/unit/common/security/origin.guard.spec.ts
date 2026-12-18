@@ -1,6 +1,6 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
-import type { AppConfig } from '../../config/app-config.js';
-import { OriginGuard } from './origin.guard.js';
+import type { AppConfig } from '@/config/app-config.js';
+import { OriginGuard } from '@/common/security/origin.guard.js';
 
 const guard = new OriginGuard({
   get: () => ['http://localhost:5173'],

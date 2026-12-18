@@ -1,13 +1,13 @@
-import type { PasswordHasher } from '../common/security/password-hasher.js';
-import type { User } from '../generated/prisma/client.js';
-import { UserStatus } from '../generated/prisma/enums.js';
-import type { UsersRepository } from './users.repository.js';
-import { UsersService } from './users.service.js';
+import type { PasswordHasher } from '@/common/security/password-hasher.js';
+import type { User } from '@/generated/prisma/client.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
+import type { UsersRepository } from '@/users/users.repository.js';
+import { UsersService } from '@/users/users.service.js';
 import {
   EmptyUpdateError,
   SelfModificationError,
   UserNotFoundError,
-} from './users.errors.js';
+} from '@/users/users.errors.js';
 
 const user = (overrides: Partial<User> = {}): User => ({
   id: 'user-1',

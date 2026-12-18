@@ -1,4 +1,4 @@
-import { PasswordHasher } from './password-hasher.js';
+import { PasswordHasher } from '@/common/security/password-hasher.js';
 
 describe('PasswordHasher', () => {
   const hasher = new PasswordHasher();

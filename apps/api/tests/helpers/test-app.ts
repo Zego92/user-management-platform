@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type TestAgent from 'supertest/lib/agent.js';
 import { inject, vi } from 'vitest';
-import type { PrismaService } from '../../src/database/prisma.service.js';
+import type { PrismaService } from '@/database/prisma.service.js';
 
 export const WEB_ORIGIN = 'http://localhost:5173';
 
@@ -31,10 +31,9 @@ export async function createTestApp(
   for (const [key, value] of Object.entries(settings)) vi.stubEnv(key, value);
   vi.resetModules();
 
-  const { AppModule } = await import('../../src/app.module.js');
-  const { configureApp } = await import('../../src/app.setup.js');
-  const { PrismaService } =
-    await import('../../src/database/prisma.service.js');
+  const { AppModule } = await import('@/app.module.js');
+  const { configureApp } = await import('@/app.setup.js');
+  const { PrismaService } = await import('@/database/prisma.service.js');
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],

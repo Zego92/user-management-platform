@@ -1,4 +1,7 @@
-import { generateSessionToken, hashSessionToken } from './session-token.js';
+import {
+  generateSessionToken,
+  hashSessionToken,
+} from '@/auth/session-token.js';
 
 describe('session tokens', () => {
   it('generates 256-bit url-safe tokens that never repeat', () => {

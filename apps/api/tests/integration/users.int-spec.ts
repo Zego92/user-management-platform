@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { User } from '../../src/generated/prisma/client.js';
-import { UserStatus } from '../../src/generated/prisma/enums.js';
+import type { User } from '@/generated/prisma/client.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
 import { createUser } from '../factories/user.factory.js';
 import { signIn } from '../helpers/auth.js';
 import {

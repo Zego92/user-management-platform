@@ -1,4 +1,4 @@
-import { validateEnv } from './env.js';
+import { validateEnv } from '@/config/env.js';
 
 describe('validateEnv', () => {
   it('applies defaults and parses typed values', () => {

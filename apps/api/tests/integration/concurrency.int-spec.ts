@@ -1,6 +1,6 @@
 import pg from 'pg';
 import { inject } from 'vitest';
-import { UserStatus } from '../../src/generated/prisma/enums.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
 import { createUser, DEFAULT_PASSWORD } from '../factories/user.factory.js';
 import { signIn } from '../helpers/auth.js';
 import {

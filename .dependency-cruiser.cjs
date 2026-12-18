@@ -26,8 +26,8 @@ module.exports = {
       name: 'no-test-code-in-production',
       severity: 'error',
       comment: 'Production sources must not import tests or test helpers.',
-      from: { path: '^apps/[^/]+/src/', pathNot: '\\.spec\\.tsx?$' },
-      to: { path: '(^apps/[^/]+/tests/|\\.spec\\.tsx?$|/src/test/)' },
+      from: { path: '^apps/[^/]+/src/' },
+      to: { path: '^apps/[^/]+/tests/' },
     },
     {
       name: 'not-to-dev-dep',
@@ -94,7 +94,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: '(node_modules|/generated/)' },
-    exclude: { path: '(^|/)(dist|coverage|node_modules)/' },
+    exclude: { path: '(^|/)(dist|dist-dev|coverage|node_modules)/' },
     tsPreCompilationDeps: true,
     combinedDependencies: true,
     enhancedResolveOptions: {

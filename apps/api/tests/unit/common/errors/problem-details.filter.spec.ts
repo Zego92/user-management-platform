@@ -5,12 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
-import { DomainError } from './domain-error.js';
+import { DomainError } from '@/common/errors/domain-error.js';
 import {
   ProblemDetailsFilter,
   toProblemDetails,
-} from './problem-details.filter.js';
-import { validationExceptionFactory } from './validation-failed.exception.js';
+} from '@/common/errors/problem-details.filter.js';
+import { validationExceptionFactory } from '@/common/errors/validation-failed.exception.js';
 
 class SampleConflict extends DomainError {
   readonly kind = 'conflict';

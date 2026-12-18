@@ -1,8 +1,8 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { AuthService } from './auth.service.js';
-import type { SessionCookie } from './session-cookie.js';
-import { SessionGuard } from './session.guard.js';
+import type { AuthService } from '@/auth/auth.service.js';
+import type { SessionCookie } from '@/auth/session-cookie.js';
+import { SessionGuard } from '@/auth/session.guard.js';
 
 function setup({
   isPublic = false,

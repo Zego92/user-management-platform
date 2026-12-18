@@ -1,4 +1,4 @@
-import { SessionPolicy } from './session-policy.js';
+import { SessionPolicy } from '@/auth/session-policy.js';
 
 const MINUTE = 60_000;
 const now = new Date('2026-12-18T12:00:00.000Z');

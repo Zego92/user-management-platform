@@ -1,5 +1,5 @@
 import { plainToInstance } from 'class-transformer';
-import { NormalizeEmail, Trim } from './transforms.js';
+import { NormalizeEmail, Trim } from '@/common/validation/transforms.js';
 
 class Sample {
   @Trim()

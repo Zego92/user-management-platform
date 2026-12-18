@@ -5,12 +5,11 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['src/**/*.spec.ts'],
+    include: ['tests/unit/**/*.spec.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
       exclude: [
-        'src/**/*.spec.ts',
         'src/generated/**',
         'src/main.ts',
         'src/app.setup.ts',

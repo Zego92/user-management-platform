@@ -1,17 +1,17 @@
-import type { PasswordHasher } from '../common/security/password-hasher.js';
-import type { PrismaService } from '../database/prisma.service.js';
-import type { Session, User } from '../generated/prisma/client.js';
-import { UserStatus } from '../generated/prisma/enums.js';
-import type { UsersRepository } from '../users/users.repository.js';
+import type { PasswordHasher } from '@/common/security/password-hasher.js';
+import type { PrismaService } from '@/database/prisma.service.js';
+import type { Session, User } from '@/generated/prisma/client.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
+import type { UsersRepository } from '@/users/users.repository.js';
 import {
   InactiveUserError,
   InvalidCredentialsError,
   SessionNotFoundError,
-} from './auth.errors.js';
-import { AuthService } from './auth.service.js';
-import { SessionPolicy } from './session-policy.js';
-import { hashSessionToken } from './session-token.js';
-import type { SessionsRepository } from './sessions.repository.js';
+} from '@/auth/auth.errors.js';
+import { AuthService } from '@/auth/auth.service.js';
+import { SessionPolicy } from '@/auth/session-policy.js';
+import { hashSessionToken } from '@/auth/session-token.js';
+import type { SessionsRepository } from '@/auth/sessions.repository.js';
 
 const MINUTE = 60_000;
 
