@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { createUser } from '../factories/user.factory.js';
-import { signIn } from '../helpers/auth.js';
+import { createUser } from '@tests/factories/user.factory.js';
+import { signIn } from '@tests/helpers/auth.js';
 import {
   createTestApp,
   type TestApp,
   WEB_ORIGIN,
-} from '../helpers/test-app.js';
+} from '@tests/helpers/test-app.js';
 
 const MINUTE_MS = 60_000;
 

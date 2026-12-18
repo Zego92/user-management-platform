@@ -2,14 +2,14 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { renderApp } from '../../support/render';
+import { renderApp } from '@tests/support/render';
 import {
   aSession,
   aUser,
   problem,
   server,
   signedIn,
-} from '../../support/server';
+} from '@tests/support/server';
 
 const emptyPage = { items: [], page: 1, pageSize: 6, total: 0, totalPages: 0 };
 

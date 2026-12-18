@@ -1,5 +1,5 @@
 import type TestAgent from 'supertest/lib/agent.js';
-import { DEFAULT_PASSWORD } from '../factories/user.factory.js';
+import { DEFAULT_PASSWORD } from '@tests/factories/user.factory.js';
 import { WEB_ORIGIN } from './test-app.js';
 
 export interface SignedIn {

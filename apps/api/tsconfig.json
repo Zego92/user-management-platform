@@ -19,7 +19,7 @@
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "paths": { "@/*": ["./src/*"] },
+    "paths": { "@/*": ["./src/*"], "@tests/*": ["./tests/*"] },
     "types": ["vitest/globals", "node"]
   },
   "exclude": ["node_modules", "dist", "dist-dev"]

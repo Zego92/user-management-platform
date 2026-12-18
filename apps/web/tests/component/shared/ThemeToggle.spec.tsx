@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { renderApp } from '../../support/render';
-import { signedIn } from '../../support/server';
+import { renderApp } from '@tests/support/render';
+import { signedIn } from '@tests/support/server';
 
 describe('ThemeToggle', () => {
   it('switches the theme and remembers the choice', async () => {

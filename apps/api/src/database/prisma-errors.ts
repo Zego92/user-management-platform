@@ -1,4 +1,4 @@
-import { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '@/generated/prisma/client.js';
 
 export function isUniqueViolation(error: unknown): boolean {
   return (

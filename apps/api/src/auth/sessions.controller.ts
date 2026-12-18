@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { AuthRateLimited } from '../common/security/auth-rate-limit.js';
+import { AuthRateLimited } from '@/common/security/auth-rate-limit.js';
 import type { AuthContext } from './auth-context.js';
 import { AuthService } from './auth.service.js';
 import { CurrentAuth } from './current-auth.decorator.js';

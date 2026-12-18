@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { Db } from '../database/db.js';
+import type { Db } from '@/database/db.js';
 import {
   isRecordNotFound,
   isUniqueViolation,
-} from '../database/prisma-errors.js';
-import { PrismaService } from '../database/prisma.service.js';
-import type { User } from '../generated/prisma/client.js';
-import { UserStatus } from '../generated/prisma/enums.js';
+} from '@/database/prisma-errors.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import type { User } from '@/generated/prisma/client.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
 import {
   EmailAlreadyTakenError,
   InactiveUserNameChangeError,

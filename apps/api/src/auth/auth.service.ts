@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { PasswordHasher } from '../common/security/password-hasher.js';
-import type { Db } from '../database/db.js';
-import { PrismaService } from '../database/prisma.service.js';
-import type { Session, User } from '../generated/prisma/client.js';
-import { UserStatus } from '../generated/prisma/enums.js';
-import { UsersRepository } from '../users/users.repository.js';
+import { PasswordHasher } from '@/common/security/password-hasher.js';
+import type { Db } from '@/database/db.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import type { Session, User } from '@/generated/prisma/client.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
+import { UsersRepository } from '@/users/users.repository.js';
 import type { AuthContext } from './auth-context.js';
 import {
   InactiveUserError,

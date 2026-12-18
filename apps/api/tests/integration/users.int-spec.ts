@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import type { User } from '@/generated/prisma/client.js';
 import { UserStatus } from '@/generated/prisma/enums.js';
-import { createUser } from '../factories/user.factory.js';
-import { signIn } from '../helpers/auth.js';
+import { createUser } from '@tests/factories/user.factory.js';
+import { signIn } from '@tests/helpers/auth.js';
 import {
   createTestApp,
   type TestApp,
   WEB_ORIGIN,
-} from '../helpers/test-app.js';
+} from '@tests/helpers/test-app.js';
 
 describe('User management', () => {
   let t: TestApp;

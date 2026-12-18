@@ -1,11 +1,11 @@
 import { UserStatus } from '@/generated/prisma/enums.js';
-import { createUser, DEFAULT_PASSWORD } from '../factories/user.factory.js';
-import { sessionCookie, signIn } from '../helpers/auth.js';
+import { createUser, DEFAULT_PASSWORD } from '@tests/factories/user.factory.js';
+import { sessionCookie, signIn } from '@tests/helpers/auth.js';
 import {
   createTestApp,
   type TestApp,
   WEB_ORIGIN,
-} from '../helpers/test-app.js';
+} from '@tests/helpers/test-app.js';
 
 const signUpBody = {
   email: '  Grace.Hopper@Example.com ',

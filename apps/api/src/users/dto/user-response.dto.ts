@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { UserStatus } from '../../generated/prisma/enums.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
 
 export class UserResponseDto {
   id: string;

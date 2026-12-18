@@ -7,8 +7,8 @@ import {
   Length,
   MaxLength,
 } from 'class-validator';
-import { NormalizeEmail, Trim } from '../../common/validation/transforms.js';
-import { UserStatus } from '../../generated/prisma/enums.js';
+import { NormalizeEmail, Trim } from '@/common/validation/transforms.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
 
 export class CreateUserDto {
   @NormalizeEmail()

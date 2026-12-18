@@ -1,6 +1,6 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { z } from 'zod';
-import { PrismaClient } from '../src/generated/prisma/client.js';
+import { PrismaClient } from '@/generated/prisma/client.js';
 import { seedSessions } from './seeds/sessions.seed.js';
 import { seedUsers } from './seeds/users.seed.js';
 

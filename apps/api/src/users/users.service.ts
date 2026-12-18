@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PasswordHasher } from '../common/security/password-hasher.js';
-import type { User } from '../generated/prisma/client.js';
-import { UserStatus } from '../generated/prisma/enums.js';
+import { PasswordHasher } from '@/common/security/password-hasher.js';
+import type { User } from '@/generated/prisma/client.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
 import type { CreateUserDto } from './dto/create-user.dto.js';
 import type { UpdateUserDto } from './dto/update-user.dto.js';
 import { UsersRepository, type UserChanges } from './users.repository.js';

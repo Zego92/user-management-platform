@@ -5,8 +5,8 @@ import {
   HealthCheckService,
   PrismaHealthIndicator,
 } from '@nestjs/terminus';
-import { Public } from '../auth/public.decorator.js';
-import { PrismaService } from '../database/prisma.service.js';
+import { Public } from '@/auth/public.decorator.js';
+import { PrismaService } from '@/database/prisma.service.js';
 
 @ApiTags('health')
 @Public()

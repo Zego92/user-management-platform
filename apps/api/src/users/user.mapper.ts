@@ -1,4 +1,4 @@
-import type { User } from '../generated/prisma/client.js';
+import type { User } from '@/generated/prisma/client.js';
 import type { UserResponseDto } from './dto/user-response.dto.js';
 
 export function toUserResponse(user: User): UserResponseDto {

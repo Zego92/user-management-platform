@@ -1,5 +1,5 @@
 import { expect, test as setup } from '@playwright/test';
-import { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_STATE } from '../env.ts';
+import { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_STATE } from '@/env.ts';
 
 setup('sign in as the seeded admin', async ({ request }) => {
   const response = await request.post('/api/v1/sessions', {

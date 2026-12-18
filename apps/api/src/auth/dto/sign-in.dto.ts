@@ -1,5 +1,5 @@
 import { IsEmail, IsString, Length, MaxLength } from 'class-validator';
-import { NormalizeEmail } from '../../common/validation/transforms.js';
+import { NormalizeEmail } from '@/common/validation/transforms.js';
 
 export class SignInDto {
   @NormalizeEmail()

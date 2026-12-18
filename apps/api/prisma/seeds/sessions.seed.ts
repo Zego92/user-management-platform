@@ -1,9 +1,9 @@
 import {
   generateSessionToken,
   hashSessionToken,
-} from '../../src/auth/session-token.js';
-import type { PrismaClient } from '../../src/generated/prisma/client.js';
-import { UserStatus } from '../../src/generated/prisma/enums.js';
+} from '@/auth/session-token.js';
+import type { PrismaClient } from '@/generated/prisma/client.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
 
 const USERS_WITH_SESSIONS = 5;
 const MINUTE_MS = 60_000;

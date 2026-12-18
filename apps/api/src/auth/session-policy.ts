@@ -1,4 +1,4 @@
-import type { Session } from '../generated/prisma/client.js';
+import type { Session } from '@/generated/prisma/client.js';
 
 export interface SessionPolicySettings {
   idleTtlMs: number;

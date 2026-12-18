@@ -1,6 +1,6 @@
-import type { Session, User } from '../../generated/prisma/client.js';
-import { UserResponseDto } from '../../users/dto/user-response.dto.js';
-import { toUserResponse } from '../../users/user.mapper.js';
+import type { Session, User } from '@/generated/prisma/client.js';
+import { UserResponseDto } from '@/users/dto/user-response.dto.js';
+import { toUserResponse } from '@/users/user.mapper.js';
 
 export class SessionResponseDto {
   id: string;

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { Db } from '../database/db.js';
-import { PrismaService } from '../database/prisma.service.js';
-import type { Session, User } from '../generated/prisma/client.js';
+import type { Db } from '@/database/db.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import type { Session, User } from '@/generated/prisma/client.js';
 
 export interface NewSession {
   userId: string;

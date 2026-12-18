@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { CookieOptions, Request, Response } from 'express';
-import { AppConfig } from '../config/app-config.js';
+import { AppConfig } from '@/config/app-config.js';
 
 @Injectable()
 export class SessionCookie {

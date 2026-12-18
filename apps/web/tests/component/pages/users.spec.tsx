@@ -3,14 +3,14 @@ import userEvent from '@testing-library/user-event';
 import type { UserResponseDto } from '@ump/contracts';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { renderApp } from '../../support/render';
+import { renderApp } from '@tests/support/render';
 import {
   aSession,
   aUser,
   problem,
   server,
   signedIn,
-} from '../../support/server';
+} from '@tests/support/server';
 
 const me = aUser({
   firstName: 'Demo',

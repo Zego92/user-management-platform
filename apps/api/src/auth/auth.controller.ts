@@ -1,7 +1,7 @@
 import { Body, Controller, Post, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { AuthRateLimited } from '../common/security/auth-rate-limit.js';
+import { AuthRateLimited } from '@/common/security/auth-rate-limit.js';
 import { AuthService } from './auth.service.js';
 import { AuthResponseDto, toAuthResponse } from './dto/auth-response.dto.js';
 import { SignUpDto } from './dto/sign-up.dto.js';

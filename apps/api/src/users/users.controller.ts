@@ -12,8 +12,8 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
-import { CurrentAuth } from '../auth/current-auth.decorator.js';
-import type { AuthContext } from '../auth/auth-context.js';
+import { CurrentAuth } from '@/auth/current-auth.decorator.js';
+import type { AuthContext } from '@/auth/auth-context.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { ListUsersQueryDto } from './dto/list-users-query.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';

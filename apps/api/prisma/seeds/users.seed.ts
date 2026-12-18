@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { hash } from '@node-rs/argon2';
-import type { PrismaClient } from '../../src/generated/prisma/client.js';
-import { UserStatus } from '../../src/generated/prisma/enums.js';
+import type { PrismaClient } from '@/generated/prisma/client.js';
+import { UserStatus } from '@/generated/prisma/enums.js';
 
 const SEED_USER_COUNT = 36;
 

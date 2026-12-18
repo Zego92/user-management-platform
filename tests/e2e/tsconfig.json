@@ -6,6 +6,7 @@
     "moduleResolution": "nodenext",
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    "paths": { "@/*": ["./*"] },
     "types": ["node"]
   },
   "include": ["*.ts", "specs"]

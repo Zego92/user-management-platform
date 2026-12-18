@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { ADMIN_STATE, WEB_URL } from '../env.ts';
-import { expect, PASSWORD, test, uniqueEmail } from '../fixtures.ts';
+import { ADMIN_STATE, WEB_URL } from '@/env.ts';
+import { expect, PASSWORD, test, uniqueEmail } from '@/fixtures.ts';
 
 test.use({ storageState: ADMIN_STATE });
 

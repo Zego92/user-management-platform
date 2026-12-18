@@ -1,8 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { AppModule } from '../app.module.js';
-import { configureRoutes } from '../app.setup.js';
+import { AppModule } from '@/app.module.js';
+import { configureRoutes } from '@/app.setup.js';
 import { buildOpenApiDocument } from './openapi.js';
 
 const [output] = process.argv.slice(2);

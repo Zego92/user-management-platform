@@ -2,7 +2,7 @@ import {
   createTestApp,
   type TestApp,
   WEB_ORIGIN,
-} from '../helpers/test-app.js';
+} from '@tests/helpers/test-app.js';
 
 describe('Platform', () => {
   let t: TestApp;

@@ -1,4 +1,4 @@
-import { expect, PASSWORD, test, uniqueEmail } from '../fixtures.ts';
+import { expect, PASSWORD, test, uniqueEmail } from '@/fixtures.ts';
 
 test.describe('sign-up and sign-in', () => {
   test('opens the sign-up page when there is no session', async ({ page }) => {
