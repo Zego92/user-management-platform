@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { API_URL } from '../env.ts';
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from '../env.ts';
 
 test('web app renders the start page', async ({ page }) => {
   await page.goto('/');
@@ -9,9 +9,29 @@ test('web app renders the start page', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('api responds under /api', async ({ request }) => {
-  const response = await request.get(`${API_URL}/api`);
+test('api behind nginx requires a session', async ({ request }) => {
+  const response = await request.get('/api/v1/users');
 
-  expect(response.ok()).toBe(true);
-  expect(await response.text()).toBe('Hello World!');
+  expect(response.status()).toBe(401);
+  expect(response.headers()['content-type']).toContain(
+    'application/problem+json',
+  );
+});
+
+test('seeded admin signs in and sees the first page of users', async ({
+  request,
+}) => {
+  const signIn = await request.post('/api/v1/sessions', {
+    data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+  });
+  expect(signIn.status()).toBe(201);
+
+  const users = await request.get('/api/v1/users');
+  expect(users.ok()).toBe(true);
+  expect(await users.json()).toMatchObject({
+    page: 1,
+    pageSize: 6,
+    total: 36,
+    totalPages: 6,
+  });
 });

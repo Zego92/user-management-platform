@@ -14,9 +14,18 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
 
 COPY tsconfig.base.json ./
 COPY apps/api apps/api
-RUN pnpm --filter @ump/api build \
- && pnpm --filter @ump/api deploy --prod --legacy /out \
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm --filter @ump/api build \
+ && pnpm --filter @ump/api deploy --prod --legacy --ignore-scripts /out \
  && cp -R apps/api/dist /out/dist
+
+FROM build AS migrate
+ENV CHECKPOINT_DISABLE=1
+WORKDIR /repo/apps/api
+RUN ./node_modules/.bin/prisma version >/dev/null
+ENV HOME=/tmp
+USER 1000:1000
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && if [ \"$SEED\" = \"true\" ]; then ./node_modules/.bin/tsx prisma/seed.ts; fi"]
 
 FROM node:26.15.0-alpine AS production
 ENV NODE_ENV=production \

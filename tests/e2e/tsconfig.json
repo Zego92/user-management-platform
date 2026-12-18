@@ -8,5 +8,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["env.ts", "playwright.config.ts", "specs"]
+  "include": ["*.ts", "specs"]
 }

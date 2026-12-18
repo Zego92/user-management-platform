@@ -31,10 +31,20 @@ services:
 
   api:
     <<: *workspace
-    command: pnpm --filter @ump/api dev
+    command: >-
+      sh -c "pnpm --filter @ump/api db:generate &&
+      pnpm --filter @ump/api db:migrate:deploy &&
+      pnpm --filter @ump/api db:seed &&
+      pnpm --filter @ump/api dev"
     environment:
+      NODE_ENV: development
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-ump}:${POSTGRES_PASSWORD:-ump}@db:5432/${POSTGRES_DB:-ump}
+      ALLOWED_ORIGINS: http://localhost:${WEB_DEV_PORT:-5173}
+      CHECKPOINT_DISABLE: 1
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@example.com}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin12345!}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-User12345!}
     ports:
       - '${API_PORT:-3000}:3000'
     depends_on:

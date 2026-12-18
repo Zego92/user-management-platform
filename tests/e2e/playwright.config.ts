@@ -1,8 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
-import { API_PORT, API_URL, WEB_PORT, WEB_URL, isCI } from './env.ts';
+import { WEB_URL, isCI } from './env.ts';
 
 export default defineConfig({
   testDir: './specs',
+  globalSetup: './global-setup.ts',
+  globalTeardown: './global-teardown.ts',
+  timeout: 30_000,
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
@@ -11,23 +14,8 @@ export default defineConfig({
     : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: WEB_URL,
+    extraHTTPHeaders: { Origin: WEB_URL },
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: [
-    {
-      command:
-        'pnpm --filter @ump/api build && pnpm --filter @ump/api start:prod',
-      url: `${API_URL}/health/live`,
-      env: { PORT: String(API_PORT) },
-      reuseExistingServer: !isCI,
-      timeout: 120_000,
-    },
-    {
-      command: `pnpm --filter @ump/web build && pnpm --filter @ump/web preview --port ${WEB_PORT} --strictPort`,
-      url: WEB_URL,
-      reuseExistingServer: !isCI,
-      timeout: 120_000,
-    },
-  ],
 });
