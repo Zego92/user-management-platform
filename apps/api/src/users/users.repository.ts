@@ -65,13 +65,9 @@ export class UsersRepository {
     }
   }
 
-  update(
-    id: string,
-    changes: UserChanges,
-    options: { requireActive: boolean },
-  ): Promise<User> {
+  update(id: string, changes: UserChanges): Promise<User> {
     return this.prisma.$transaction(async (tx) => {
-      const updated = await this.applyChanges(tx, id, changes, options);
+      const updated = await this.applyChanges(tx, id, changes);
       if (changes.status === UserStatus.INACTIVE) {
         await tx.session.updateMany({
           where: { userId: id, terminatedAt: null },
@@ -107,11 +103,10 @@ export class UsersRepository {
     tx: Db,
     id: string,
     changes: UserChanges,
-    { requireActive }: { requireActive: boolean },
   ): Promise<User> {
     try {
       return await tx.user.update({
-        where: requireActive ? { id, status: UserStatus.ACTIVE } : { id },
+        where: { id, ...renameGuard(changes) },
         data: changes,
       });
     } catch (error) {
@@ -122,4 +117,13 @@ export class UsersRepository {
       throw new InactiveUserNameChangeError();
     }
   }
+}
+
+function renameGuard({ firstName, lastName }: UserChanges) {
+  if (firstName === undefined && lastName === undefined) return {};
+  const unchangedNames = {
+    ...(firstName === undefined ? {} : { firstName }),
+    ...(lastName === undefined ? {} : { lastName }),
+  };
+  return { OR: [{ status: UserStatus.ACTIVE }, unchangedNames] };
 }

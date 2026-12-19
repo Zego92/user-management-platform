@@ -23,7 +23,7 @@ Put the condition into the write and let PostgreSQL row locks order the transact
 | Operation    | Statement (simplified)                                                                                                               |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Sign-in      | `UPDATE users SET logins_counter = logins_counter + 1 WHERE id = $1 AND status = 'ACTIVE'`, then insert the session, one transaction |
-| Rename       | `UPDATE users SET ... WHERE id = $1 AND status = 'ACTIVE'` when a name actually changes                                              |
+| Edit         | `UPDATE users SET ... WHERE id = $1 AND (status = 'ACTIVE' OR (first_name, last_name) = (sent names))` when names are sent           |
 | Deactivation | `UPDATE users SET status = 'INACTIVE' ...`, then terminate all open sessions of the user, one transaction                            |
 
 When a conditional update matches no row, the repository tells "not found" from
@@ -38,8 +38,12 @@ When a conditional update matches no row, the repository tells "not found" from
 - The counter is incremented by the database, so parallel sign-ins never lose a count.
 - No `SELECT ... FOR UPDATE`, serializable retries or application locks.
 - The rule lives in the repository query, not only in the service. Integration tests
-  cover it against a real PostgreSQL in Testcontainers, including ten parallel sign-ins
-  and a sign-in that waits on a deactivation.
+  cover it against a real PostgreSQL in Testcontainers, including ten parallel sign-ins,
+  a sign-in that waits on a deactivation and an edit that waits on a rename plus
+  deactivation.
+- Sending a name equal to the stored one is not a rename, so an inactive user can still
+  be saved from a form that posts every field. The comparison happens in the same
+  `WHERE`, against the row as it is after any concurrent write commits.
 
 ## Alternatives considered
 

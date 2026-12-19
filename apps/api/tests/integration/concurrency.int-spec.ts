@@ -89,4 +89,43 @@ describe('Concurrency', () => {
       }),
     ).toBe(0);
   });
+
+  it('does not rename a user deactivated while the update waits', async () => {
+    const admin = await createUser(t.prisma);
+    const { cookie } = await signIn(t.http, admin.email);
+    const user = await createUser(t.prisma, { firstName: 'Ada' });
+    const rival = new pg.Client({ connectionString: inject('databaseUrl') });
+    await rival.connect();
+
+    try {
+      await rival.query('BEGIN');
+      await rival.query(
+        `UPDATE users SET first_name = 'Bob', status = 'INACTIVE' WHERE id = $1`,
+        [user.id],
+      );
+
+      const renameRequest = t.http
+        .patch(`/api/v1/users/${user.id}`)
+        .set('Origin', WEB_ORIGIN)
+        .set('Cookie', cookie)
+        .send({ firstName: 'Ada' })
+        .then((response) => response);
+      await sleep(500);
+      await rival.query('COMMIT');
+
+      const response = await renameRequest;
+      expect(response.status).toBe(422);
+      expect(response.body.type).toBe('/problems/inactive-user-name-change');
+    } finally {
+      await rival.end();
+    }
+
+    const stored = await t.prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+    });
+    expect(stored).toMatchObject({
+      firstName: 'Bob',
+      status: UserStatus.INACTIVE,
+    });
+  });
 });

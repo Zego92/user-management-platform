@@ -63,13 +63,7 @@ export class UsersService {
       throw new SelfModificationError('deactivate');
     }
 
-    const current = await this.get(id);
-    const renames =
-      (changes.firstName !== undefined &&
-        changes.firstName !== current.firstName) ||
-      (changes.lastName !== undefined && changes.lastName !== current.lastName);
-
-    return this.users.update(id, changes, { requireActive: renames });
+    return this.users.update(id, changes);
   }
 
   async delete(actorId: string, id: string): Promise<void> {

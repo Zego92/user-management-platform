@@ -53,10 +53,11 @@ describe('UsersService', () => {
     });
   });
 
-  it('fails with not-found for an unknown user', async () => {
-    const { service } = setup(null);
-
-    await expect(service.get('missing')).rejects.toBeInstanceOf(
+  it('returns a known user and fails with not-found for an unknown one', async () => {
+    await expect(setup().service.get('user-1')).resolves.toMatchObject({
+      id: 'user-1',
+    });
+    await expect(setup(null).service.get('missing')).rejects.toBeInstanceOf(
       UserNotFoundError,
     );
   });
@@ -98,48 +99,29 @@ describe('UsersService', () => {
       ).rejects.toBeInstanceOf(SelfModificationError);
     });
 
-    it('requires an active user only when a name actually changes', async () => {
+    it('passes only the provided fields to one repository update', async () => {
       const { service, repository } = setup();
 
       await service.update('admin', 'user-1', {
-        firstName: 'Ada',
+        email: 'ada@new.example',
         status: UserStatus.INACTIVE,
       });
-      expect(repository.update).toHaveBeenLastCalledWith(
-        'user-1',
-        { firstName: 'Ada', status: UserStatus.INACTIVE },
-        { requireActive: false },
-      );
 
-      await service.update('admin', 'user-1', { lastName: 'Byron' });
-      expect(repository.update).toHaveBeenLastCalledWith(
-        'user-1',
-        { lastName: 'Byron' },
-        { requireActive: true },
-      );
-    });
+      expect(repository.findById).not.toHaveBeenCalled();
+      expect(repository.update).toHaveBeenLastCalledWith('user-1', {
+        email: 'ada@new.example',
+        status: UserStatus.INACTIVE,
+      });
 
-    it('lets an inactive user change email and passes only that field', async () => {
-      const { service, repository } = setup(
-        user({ status: UserStatus.INACTIVE }),
-      );
+      await service.update('admin', 'user-1', {
+        firstName: 'Ada',
+        lastName: 'Byron',
+      });
 
-      await service.update('admin', 'user-1', { email: 'ada@new.example' });
-
-      expect(repository.update).toHaveBeenCalledWith(
-        'user-1',
-        { email: 'ada@new.example' },
-        { requireActive: false },
-      );
-    });
-
-    it('fails with not-found before touching an unknown user', async () => {
-      const { service, repository } = setup(null);
-
-      await expect(
-        service.update('admin', 'missing', { firstName: 'X' }),
-      ).rejects.toBeInstanceOf(UserNotFoundError);
-      expect(repository.update).not.toHaveBeenCalled();
+      expect(repository.update).toHaveBeenLastCalledWith('user-1', {
+        firstName: 'Ada',
+        lastName: 'Byron',
+      });
     });
   });
 
