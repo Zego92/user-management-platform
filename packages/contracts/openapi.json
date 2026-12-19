@@ -208,7 +208,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "$ref": "#/components/schemas/ValidationProblemDetailsDto"
                     },
@@ -287,7 +287,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "$ref": "#/components/schemas/ValidationProblemDetailsDto"
                     },
@@ -387,7 +387,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "$ref": "#/components/schemas/ValidationProblemDetailsDto"
                     },
@@ -485,7 +485,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "$ref": "#/components/schemas/ValidationProblemDetailsDto"
                     },
@@ -596,7 +596,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "$ref": "#/components/schemas/ValidationProblemDetailsDto"
                     },
@@ -697,7 +697,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "$ref": "#/components/schemas/ValidationProblemDetailsDto"
                     },
@@ -783,7 +783,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "$ref": "#/components/schemas/ValidationProblemDetailsDto"
                     },
@@ -970,7 +970,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "$ref": "#/components/schemas/ValidationProblemDetailsDto"
                     },

@@ -20,7 +20,7 @@ export function ApiProblems(...statuses: number[]) {
           'application/problem+json': {
             schema:
               status === 400
-                ? { oneOf: [validationProblem, problem] }
+                ? { anyOf: [validationProblem, problem] }
                 : problem,
           },
         },
