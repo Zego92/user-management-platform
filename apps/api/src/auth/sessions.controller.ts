@@ -6,13 +6,13 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseUUIDPipe,
   Post,
   Res,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { AuthRateLimited } from '@/common/security/auth-rate-limit.js';
+import { ParseUuidIdPipe } from '@/common/validation/parse-uuid-id.pipe.js';
 import type { AuthContext } from './auth-context.js';
 import { AuthService } from './auth.service.js';
 import { CurrentAuth } from './current-auth.decorator.js';
@@ -63,7 +63,7 @@ export class SessionsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async terminate(
     @CurrentAuth() auth: AuthContext,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseUuidIdPipe) id: string,
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
     await this.auth.terminate(id);

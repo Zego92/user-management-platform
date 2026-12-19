@@ -53,6 +53,19 @@ describe('Session lifecycle', () => {
       .expect(401);
   });
 
+  it('clears the cookie when the caller ends its own session by an upper-case id', async () => {
+    const user = await createUser(t.prisma);
+    const { cookie, sessionId } = await signIn(t.http, user.email);
+
+    const response = await t.http
+      .delete(`/api/v1/sessions/${sessionId.toUpperCase()}`)
+      .set('Origin', WEB_ORIGIN)
+      .set('Cookie', cookie)
+      .expect(204);
+
+    expect(String(response.headers['set-cookie'])).toMatch(/^sid=;/);
+  });
+
   it('terminates another session by id without touching the caller', async () => {
     const admin = await createUser(t.prisma);
     const other = await createUser(t.prisma);

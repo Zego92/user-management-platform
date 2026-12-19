@@ -6,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -14,6 +13,7 @@ import {
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '@/auth/current-auth.decorator.js';
 import type { AuthContext } from '@/auth/auth-context.js';
+import { ParseUuidIdPipe } from '@/common/validation/parse-uuid-id.pipe.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { ListUsersQueryDto } from './dto/list-users-query.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
@@ -34,7 +34,9 @@ export class UsersController {
   }
 
   @Get(':id')
-  async get(@Param('id', ParseUUIDPipe) id: string): Promise<UserResponseDto> {
+  async get(
+    @Param('id', ParseUuidIdPipe) id: string,
+  ): Promise<UserResponseDto> {
     return toUserResponse(await this.users.get(id));
   }
 
@@ -46,7 +48,7 @@ export class UsersController {
   @Patch(':id')
   async update(
     @CurrentAuth() auth: AuthContext,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseUuidIdPipe) id: string,
     @Body() dto: UpdateUserDto,
   ): Promise<UserResponseDto> {
     return toUserResponse(await this.users.update(auth.user.id, id, dto));
@@ -56,7 +58,7 @@ export class UsersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(
     @CurrentAuth() auth: AuthContext,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseUuidIdPipe) id: string,
   ): Promise<void> {
     await this.users.delete(auth.user.id, id);
   }
