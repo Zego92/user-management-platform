@@ -1,3 +1,5 @@
+import { createUser } from '@tests/factories/user.factory.js';
+import { signIn } from '@tests/helpers/auth.js';
 import {
   createTestApp,
   type TestApp,
@@ -62,6 +64,20 @@ describe('Platform', () => {
 
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-powered-by']).toBeUndefined();
+  });
+
+  it('forbids caching of API responses', async () => {
+    const user = await createUser(t.prisma);
+    const { cookie } = await signIn(t.http, user.email);
+
+    const signedIn = await t.http
+      .get('/api/v1/sessions/current')
+      .set('Cookie', cookie)
+      .expect(200);
+    const anonymous = await t.http.get('/api/v1/users').expect(401);
+
+    expect(signedIn.headers['cache-control']).toBe('no-store');
+    expect(anonymous.headers['cache-control']).toBe('no-store');
   });
 
   it('rejects state-changing requests from foreign origins', async () => {
