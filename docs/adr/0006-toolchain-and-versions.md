@@ -37,10 +37,15 @@ parent-relative imports) much faster than ESLint, which keeps the pre-commit hoo
 ## Consequences
 
 - One test runner, one assertion API and one coverage tool across the repository.
-- `@prisma/adapter-pg` 7.10 reads `timestamptz` values by replacing the session offset
-  with `+00:00` instead of converting, so a database in another time zone shifts every
-  timestamp. Every connection therefore sets `TimeZone=UTC` (`createPgAdapter`), and an
-  integration test runs against a database set to `Europe/Berlin`.
+- `@prisma/adapter-pg` 7.10 mishandles `timestamptz` when the session time zone is not
+  UTC ([prisma/orm#26786](https://github.com/prisma/orm/issues/26786)). Reads replace the
+  offset with `+00:00` instead of converting, and writes send the time without an
+  offset, so PostgreSQL reads it in the session zone. The two errors cancel out in a
+  Prisma round trip and show only against `now()` or raw SQL. Every connection
+  therefore sets `TimeZone=UTC` (`createPgAdapter`), and an integration test runs
+  against a database set to `Europe/Berlin`. The option is a startup parameter, so a
+  PgBouncer in transaction mode would drop it; the workaround goes once the upstream
+  fix ships.
 - Upgrades come from Dependabot: minor and patch updates grouped weekly, majors one by
   one, Vitest and its plugins together. Every update has to pass the full CI.
 - oxlint has fewer plugins than ESLint. A rule it lacks would need ESLint next to it for
