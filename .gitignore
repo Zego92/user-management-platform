@@ -1,12 +1,4 @@
-docs/private/
-
-.claude
 .idea
-
-graphify-out
-graphify-local.sh
-GRAPGIFY.md
-.graphifyignore
 
 node_modules/
 .pnpm-store/
@@ -34,4 +26,3 @@ tests/e2e/.auth/
 .vscode/*
 !.vscode/extensions.json
 *.log
-CLAUDE.md

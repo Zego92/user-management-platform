@@ -15,8 +15,8 @@
     "docker:dev:down": "docker compose -f compose.dev.yaml down",
     "docker:prod": "docker compose up --build --detach",
     "docker:prod:down": "docker compose down",
-    "format": "prettier --write .",
-    "check:format": "prettier --check .",
+    "format": "prettier --write . --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude",
+    "check:format": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude",
     "check:lint": "pnpm -r run lint",
     "check:types": "pnpm -r run typecheck",
     "check:unused": "knip",
@@ -33,9 +33,9 @@
     "test:integration": "pnpm --filter @ump/api test:integration",
     "test:e2e": "pnpm --filter @ump/e2e test",
     "test": "pnpm test:unit && pnpm test:integration && pnpm test:e2e",
-    "verify:commit": "pnpm check:types && pnpm check:lint && pnpm check:secrets:staged && pnpm test:unit",
-    "verify:push": "pnpm check:unused && pnpm check:architecture && pnpm check:openapi && pnpm check:audit && pnpm check:secrets && pnpm check:vulnerabilities && pnpm check:dockerfiles && pnpm check:images && pnpm check:workflows && pnpm test:integration && pnpm test:e2e",
-    "verify": "pnpm check:format && pnpm check:types && pnpm check:lint && pnpm test:unit && pnpm verify:push"
+    "verify:commit": "pnpm check:secrets:staged",
+    "verify:push": "pnpm check:types && pnpm check:lint && pnpm test:unit",
+    "verify": "pnpm check:format && pnpm verify:push && pnpm check:unused && pnpm check:architecture && pnpm check:openapi && pnpm check:audit && pnpm check:secrets && pnpm check:vulnerabilities && pnpm check:dockerfiles && pnpm check:images && pnpm check:workflows && pnpm test:integration && pnpm test:e2e"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

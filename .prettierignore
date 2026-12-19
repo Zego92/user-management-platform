@@ -5,7 +5,5 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
-graphify-out/
-docs/private/
 .husky/_/
 **/generated/
