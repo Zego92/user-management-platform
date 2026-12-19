@@ -61,7 +61,12 @@ services:
       TRUST_PROXY: 'true'
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
-      AUTH_RATE_LIMIT_PER_MINUTE: ${AUTH_RATE_LIMIT_PER_MINUTE:-10}
+      LOG_LEVEL: ${LOG_LEVEL:-}
+      SESSION_IDLE_TTL_MINUTES: ${SESSION_IDLE_TTL_MINUTES:-}
+      SESSION_ABSOLUTE_TTL_HOURS: ${SESSION_ABSOLUTE_TTL_HOURS:-}
+      SESSION_RENEWAL_THRESHOLD_MINUTES: ${SESSION_RENEWAL_THRESHOLD_MINUTES:-}
+      API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-}
+      AUTH_RATE_LIMIT_PER_MINUTE: ${AUTH_RATE_LIMIT_PER_MINUTE:-}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -73,7 +78,7 @@ services:
       dockerfile: apps/web/Dockerfile
     image: ump-web:local
     ports:
-      - '${WEB_PORT:-8080}:8080'
+      - '${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-8080}:8080'
     depends_on:
       api:
         condition: service_healthy
