@@ -53,7 +53,7 @@ function setup() {
     create: vi.fn(async (data: Partial<Session>) => session(data)),
     findById: vi.fn(),
     findByTokenHash: vi.fn(),
-    touch: vi.fn(),
+    renew: vi.fn().mockResolvedValue(true),
     terminate: vi.fn(),
   };
   const passwords = {
@@ -177,8 +177,9 @@ describe('AuthService', () => {
       expect(sessions.findByTokenHash).toHaveBeenCalledWith(
         hashSessionToken('token'),
       );
-      expect(sessions.touch).toHaveBeenCalledWith(
+      expect(sessions.renew).toHaveBeenCalledWith(
         'session-1',
+        expect.any(Date),
         expect.any(Date),
       );
       expect(auth?.session.lastSeenAt.getTime()).toBeGreaterThan(
@@ -195,7 +196,18 @@ describe('AuthService', () => {
       });
 
       expect(await service.authenticate('token')).not.toBeNull();
-      expect(sessions.touch).not.toHaveBeenCalled();
+      expect(sessions.renew).not.toHaveBeenCalled();
+    });
+
+    it('rejects a stale session that ended before it could be renewed', async () => {
+      const { service, sessions } = setup();
+      sessions.findByTokenHash.mockResolvedValue({
+        ...session({ lastSeenAt: new Date(Date.now() - 10 * MINUTE) }),
+        user: user(),
+      });
+      sessions.renew.mockResolvedValue(false);
+
+      expect(await service.authenticate('token')).toBeNull();
     });
   });
 

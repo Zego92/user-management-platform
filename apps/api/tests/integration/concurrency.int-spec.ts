@@ -128,4 +128,34 @@ describe('Concurrency', () => {
       status: UserStatus.INACTIVE,
     });
   });
+
+  it('refuses a request whose session ends while it is being renewed', async () => {
+    const user = await createUser(t.prisma);
+    const { cookie, sessionId } = await signIn(t.http, user.email);
+    await t.prisma.session.update({
+      where: { id: sessionId },
+      data: { lastSeenAt: new Date(Date.now() - 10 * 60_000) },
+    });
+    const rival = new pg.Client({ connectionString: inject('databaseUrl') });
+    await rival.connect();
+
+    try {
+      await rival.query('BEGIN');
+      await rival.query(
+        'UPDATE sessions SET terminated_at = now() WHERE id = $1',
+        [sessionId],
+      );
+
+      const request = t.http
+        .get('/api/v1/sessions/current')
+        .set('Cookie', cookie)
+        .then((response) => response);
+      await sleep(500);
+      await rival.query('COMMIT');
+
+      expect((await request).status).toBe(401);
+    } finally {
+      await rival.end();
+    }
+  });
 });

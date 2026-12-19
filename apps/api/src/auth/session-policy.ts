@@ -15,11 +15,15 @@ export class SessionPolicy {
     return new Date(createdAt.getTime() + this.settings.absoluteTtlMs);
   }
 
+  idleCutoff(now: Date): Date {
+    return new Date(now.getTime() - this.settings.idleTtlMs);
+  }
+
   isUsable(session: SessionTimes, now: Date): boolean {
     return (
       session.terminatedAt === null &&
       session.expiresAt.getTime() > now.getTime() &&
-      session.lastSeenAt.getTime() + this.settings.idleTtlMs > now.getTime()
+      session.lastSeenAt.getTime() > this.idleCutoff(now).getTime()
     );
   }
 

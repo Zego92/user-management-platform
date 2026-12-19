@@ -32,11 +32,17 @@ export class SessionsRepository {
     });
   }
 
-  async touch(id: string, at: Date): Promise<void> {
-    await this.prisma.session.updateMany({
-      where: { id, terminatedAt: null },
+  async renew(id: string, at: Date, idleCutoff: Date): Promise<boolean> {
+    const { count } = await this.prisma.session.updateMany({
+      where: {
+        id,
+        terminatedAt: null,
+        expiresAt: { gt: at },
+        lastSeenAt: { gt: idleCutoff },
+      },
       data: { lastSeenAt: at },
     });
+    return count === 1;
   }
 
   async terminate(id: string, at: Date): Promise<void> {

@@ -44,7 +44,9 @@ id, as the challenge requires, while the secret itself never reaches JavaScript.
   `terminated_at` is set or a timeout passes.
 - A database leak does not expose usable tokens, only their hashes.
 - Every authenticated request reads one session row (by a unique index). Renewal writes
-  at most once per 5 minutes per session, not on every request.
+  at most once per 5 minutes per session, not on every request. The renewing `UPDATE`
+  repeats the validity checks in its `WHERE`, so a session ended by a concurrent sign-out
+  or deactivation is refused instead of extended.
 - The client cannot send the session id by hand to a different origin. Non-browser
   clients (scripts, mobile apps) would need a bearer variant of the same token; the
   guard is the single place to add it.

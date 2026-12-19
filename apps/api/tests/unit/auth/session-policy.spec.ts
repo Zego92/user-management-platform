@@ -29,6 +29,10 @@ describe('SessionPolicy', () => {
     expect(policy.expiresAt(now)).toEqual(ahead(24 * 60));
   });
 
+  it('puts the idle cutoff one idle timeout before now', () => {
+    expect(policy.idleCutoff(now)).toEqual(ago(30));
+  });
+
   it('accepts a live, recently used session', () => {
     expect(policy.isUsable(session(), now)).toBe(true);
   });

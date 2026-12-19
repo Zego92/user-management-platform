@@ -78,7 +78,12 @@ export class AuthService {
 
     const { user, ...session } = found;
     if (this.policy.shouldRenew(session, now)) {
-      await this.sessions.touch(session.id, now);
+      const renewed = await this.sessions.renew(
+        session.id,
+        now,
+        this.policy.idleCutoff(now),
+      );
+      if (!renewed) return null;
       return { user, session: { ...session, lastSeenAt: now } };
     }
     return { user, session };
