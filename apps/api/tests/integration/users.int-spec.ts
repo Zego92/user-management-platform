@@ -102,6 +102,12 @@ describe('User management', () => {
         .get('/api/v1/users?page=abc')
         .set('Cookie', cookie)
         .expect(400);
+      for (const page of ['1000001', '1e21']) {
+        await t.http
+          .get(`/api/v1/users?page=${page}`)
+          .set('Cookie', cookie)
+          .expect(400);
+      }
     });
 
     it('never exposes password hashes', async () => {
@@ -208,6 +214,17 @@ describe('User management', () => {
         where: { id: user.id },
       });
       expect(unchanged.createdAt).toEqual(user.createdAt);
+    });
+
+    it('rejects null instead of treating it as a missing field', async () => {
+      const user = await createUser(t.prisma);
+
+      for (const field of ['email', 'firstName', 'lastName', 'status']) {
+        const response = await send('patch', `/api/v1/users/${user.id}`)
+          .send({ [field]: null })
+          .expect(400);
+        expect(response.body.errors[0].field).toBe(field);
+      }
     });
 
     it('rejects an empty update', async () => {
@@ -317,6 +334,20 @@ describe('User management', () => {
 
     it('forbids deleting yourself', async () => {
       await send('delete', `/api/v1/users/${admin.id}`).expect(403);
+    });
+
+    it('treats an upper-case id as the same user', async () => {
+      const selfId = admin.id.toUpperCase();
+
+      await send('patch', `/api/v1/users/${selfId}`)
+        .send({ status: UserStatus.INACTIVE })
+        .expect(403);
+      await send('delete', `/api/v1/users/${selfId}`).expect(403);
+      const response = await t.http
+        .get(`/api/v1/users/${selfId}`)
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(response.body.id).toBe(admin.id);
     });
   });
 });

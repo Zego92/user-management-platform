@@ -2,10 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
   IsEnum,
-  IsOptional,
   IsString,
   Length,
   MaxLength,
+  ValidateIf,
 } from 'class-validator';
 import { NormalizeEmail, Trim } from '@/common/validation/transforms.js';
 import { UserStatus } from '@/generated/prisma/enums.js';
@@ -31,7 +31,7 @@ export class CreateUserDto {
   lastName: string;
 
   @ApiProperty({ enum: UserStatus, enumName: 'UserStatus', required: false })
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsEnum(UserStatus)
   status?: UserStatus;
 }
