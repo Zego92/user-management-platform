@@ -1,5 +1,5 @@
-import { PrismaPg } from '@prisma/adapter-pg';
 import { z } from 'zod';
+import { createPgAdapter } from '@/database/pg-adapter.js';
 import { PrismaClient } from '@/generated/prisma/client.js';
 import { seedSessions } from './seeds/sessions.seed.js';
 import { seedUsers } from './seeds/users.seed.js';
@@ -14,7 +14,7 @@ const env = z
   .parse(process.env);
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
+  adapter: createPgAdapter(env.DATABASE_URL),
 });
 
 try {

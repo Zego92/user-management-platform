@@ -1,4 +1,6 @@
 import type { OpenAPIObject } from '@nestjs/swagger';
+import pg from 'pg';
+import { inject } from 'vitest';
 import { buildOpenApiDocument } from '@/openapi/openapi.js';
 import { createUser } from '@tests/factories/user.factory.js';
 import { signIn } from '@tests/helpers/auth.js';
@@ -70,6 +72,36 @@ describe('Platform', () => {
     expect(response.headers['x-powered-by']).toBeUndefined();
   });
 
+  it('reads timestamps correctly when the database runs in another time zone', async () => {
+    const admin = new pg.Client({ connectionString: inject('databaseUrl') });
+    await admin.connect();
+    const { rows } = await admin.query<{ name: string }>(
+      'SELECT current_database() AS name',
+    );
+    const database = `"${rows[0]?.name}"`;
+    await admin.query(
+      `ALTER DATABASE ${database} SET timezone TO 'Europe/Berlin'`,
+    );
+    const berlin = await createTestApp();
+
+    try {
+      const user = await createUser(berlin.prisma);
+      const stored = await admin.query<{ created_at: Date }>(
+        'SELECT created_at FROM users WHERE id = $1',
+        [user.id],
+      );
+      const read = await berlin.prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+
+      expect(read.createdAt).toEqual(stored.rows[0]?.created_at);
+    } finally {
+      await berlin.close();
+      await admin.query(`ALTER DATABASE ${database} RESET timezone`);
+      await admin.end();
+    }
+  });
+
   it('forbids caching of API responses', async () => {
     const user = await createUser(t.prisma);
     const { cookie } = await signIn(t.http, user.email);
@@ -119,6 +151,14 @@ describe('Platform', () => {
       '422',
       '429',
       '500',
+    ]);
+    expect(
+      operations.get('PATCH /api/v1/users/{id}')?.responses['400'],
+    ).toHaveProperty([
+      'content',
+      'application/problem+json',
+      'schema',
+      'anyOf',
     ]);
     expect(errorsOf('POST /api/v1/sessions')).toEqual([
       '400',

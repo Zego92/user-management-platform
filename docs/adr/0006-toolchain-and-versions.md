@@ -37,6 +37,10 @@ parent-relative imports) much faster than ESLint, which keeps the pre-commit hoo
 ## Consequences
 
 - One test runner, one assertion API and one coverage tool across the repository.
+- `@prisma/adapter-pg` 7.10 reads `timestamptz` values by replacing the session offset
+  with `+00:00` instead of converting, so a database in another time zone shifts every
+  timestamp. Every connection therefore sets `TimeZone=UTC` (`createPgAdapter`), and an
+  integration test runs against a database set to `Europe/Berlin`.
 - Upgrades come from Dependabot: minor and patch updates grouped weekly, majors one by
   one, Vitest and its plugins together. Every update has to pass the full CI.
 - oxlint has fewer plugins than ESLint. A rule it lacks would need ESLint next to it for

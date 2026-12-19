@@ -1,7 +1,7 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { PrismaPg } from '@prisma/adapter-pg';
 import { AppConfig } from '@/config/app-config.js';
 import { PrismaClient } from '@/generated/prisma/client.js';
+import { createPgAdapter } from './pg-adapter.js';
 
 @Injectable()
 export class PrismaService
@@ -10,7 +10,7 @@ export class PrismaService
 {
   constructor(config: AppConfig) {
     super({
-      adapter: new PrismaPg({ connectionString: config.get('DATABASE_URL') }),
+      adapter: createPgAdapter(config.get('DATABASE_URL')),
     });
   }
 
