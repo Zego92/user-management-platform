@@ -158,4 +158,40 @@ describe('Concurrency', () => {
       await rival.end();
     }
   });
+
+  it('keeps the newer renewal when two requests renew the same session', async () => {
+    const user = await createUser(t.prisma);
+    const { cookie, sessionId } = await signIn(t.http, user.email);
+    await t.prisma.session.update({
+      where: { id: sessionId },
+      data: { lastSeenAt: new Date(Date.now() - 10 * 60_000) },
+    });
+    const newer = new Date(Date.now() + 60_000);
+    const rival = new pg.Client({ connectionString: inject('databaseUrl') });
+    await rival.connect();
+
+    try {
+      await rival.query('BEGIN');
+      await rival.query('UPDATE sessions SET last_seen_at = $2 WHERE id = $1', [
+        sessionId,
+        newer,
+      ]);
+
+      const request = t.http
+        .get('/api/v1/sessions/current')
+        .set('Cookie', cookie)
+        .then((response) => response);
+      await sleep(500);
+      await rival.query('COMMIT');
+
+      expect((await request).status).toBe(200);
+    } finally {
+      await rival.end();
+    }
+
+    const stored = await t.prisma.session.findUniqueOrThrow({
+      where: { id: sessionId },
+    });
+    expect(stored.lastSeenAt).toEqual(newer);
+  });
 });

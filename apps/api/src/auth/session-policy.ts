@@ -19,6 +19,10 @@ export class SessionPolicy {
     return new Date(now.getTime() - this.settings.idleTtlMs);
   }
 
+  renewalCutoff(now: Date): Date {
+    return new Date(now.getTime() - this.settings.renewalThresholdMs);
+  }
+
   isUsable(session: SessionTimes, now: Date): boolean {
     return (
       session.terminatedAt === null &&
@@ -28,9 +32,6 @@ export class SessionPolicy {
   }
 
   shouldRenew(session: SessionTimes, now: Date): boolean {
-    return (
-      now.getTime() - session.lastSeenAt.getTime() >=
-      this.settings.renewalThresholdMs
-    );
+    return session.lastSeenAt.getTime() <= this.renewalCutoff(now).getTime();
   }
 }

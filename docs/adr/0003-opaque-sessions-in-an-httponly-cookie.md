@@ -46,7 +46,10 @@ id, as the challenge requires, while the secret itself never reaches JavaScript.
 - Every authenticated request reads one session row (by a unique index). Renewal writes
   at most once per 5 minutes per session, not on every request. The renewing `UPDATE`
   repeats the validity checks in its `WHERE`, so a session ended by a concurrent sign-out
-  or deactivation is refused instead of extended.
+  or deactivation is refused instead of extended. It also matches only a `last_seen_at`
+  older than the renewal threshold, so parallel requests renew once and the timestamp
+  never moves back; a request that loses that race re-reads the session and proceeds
+  if it is still valid.
 - The client cannot send the session id by hand to a different origin. Non-browser
   clients (scripts, mobile apps) would need a bearer variant of the same token; the
   guard is the single place to add it.

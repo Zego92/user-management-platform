@@ -78,13 +78,14 @@ export class AuthService {
 
     const { user, ...session } = found;
     if (this.policy.shouldRenew(session, now)) {
-      const renewed = await this.sessions.renew(
-        session.id,
-        now,
-        this.policy.idleCutoff(now),
-      );
-      if (!renewed) return null;
-      return { user, session: { ...session, lastSeenAt: now } };
+      const renewed = await this.sessions.renew(session.id, now, {
+        idleCutoff: this.policy.idleCutoff(now),
+        renewalCutoff: this.policy.renewalCutoff(now),
+      });
+      if (renewed) return { user, session: { ...session, lastSeenAt: now } };
+      const current = await this.sessions.findById(session.id);
+      if (!current || !this.policy.isUsable(current, now)) return null;
+      return { user, session: current };
     }
     return { user, session };
   }

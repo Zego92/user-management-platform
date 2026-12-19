@@ -32,13 +32,17 @@ export class SessionsRepository {
     });
   }
 
-  async renew(id: string, at: Date, idleCutoff: Date): Promise<boolean> {
+  async renew(
+    id: string,
+    at: Date,
+    { idleCutoff, renewalCutoff }: { idleCutoff: Date; renewalCutoff: Date },
+  ): Promise<boolean> {
     const { count } = await this.prisma.session.updateMany({
       where: {
         id,
         terminatedAt: null,
         expiresAt: { gt: at },
-        lastSeenAt: { gt: idleCutoff },
+        lastSeenAt: { gt: idleCutoff, lte: renewalCutoff },
       },
       data: { lastSeenAt: at },
     });

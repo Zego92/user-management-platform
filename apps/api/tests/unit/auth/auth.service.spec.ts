@@ -180,7 +180,7 @@ describe('AuthService', () => {
       expect(sessions.renew).toHaveBeenCalledWith(
         'session-1',
         expect.any(Date),
-        expect.any(Date),
+        { idleCutoff: expect.any(Date), renewalCutoff: expect.any(Date) },
       );
       expect(auth?.session.lastSeenAt.getTime()).toBeGreaterThan(
         stale.getTime(),
@@ -206,8 +206,29 @@ describe('AuthService', () => {
         user: user(),
       });
       sessions.renew.mockResolvedValue(false);
-
+      sessions.findById.mockResolvedValueOnce(null);
       expect(await service.authenticate('token')).toBeNull();
+
+      sessions.findById.mockResolvedValueOnce(
+        session({ terminatedAt: new Date() }),
+      );
+      expect(await service.authenticate('token')).toBeNull();
+    });
+
+    it('accepts a session another request renewed first', async () => {
+      const { service, sessions } = setup();
+      sessions.findByTokenHash.mockResolvedValue({
+        ...session({ lastSeenAt: new Date(Date.now() - 10 * MINUTE) }),
+        user: user(),
+      });
+      sessions.renew.mockResolvedValue(false);
+      const renewedElsewhere = session({ lastSeenAt: new Date() });
+      sessions.findById.mockResolvedValue(renewedElsewhere);
+
+      const auth = await service.authenticate('token');
+
+      expect(auth?.session).toBe(renewedElsewhere);
+      expect(auth?.user.id).toBe('user-1');
     });
   });
 
