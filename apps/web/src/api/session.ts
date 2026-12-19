@@ -1,10 +1,8 @@
 import type { AuthResponseDto, SignInDto, SignUpDto } from '@ump/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/client';
+import { SESSION_KEY, USERS_KEY } from '@/api/keys';
 import { unwrap } from '@/api/problem';
-import { USERS_KEY } from '@/api/users';
-
-export const SESSION_KEY = ['session'] as const;
 
 type Session = AuthResponseDto;
 

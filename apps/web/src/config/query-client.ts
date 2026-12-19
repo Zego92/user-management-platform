@@ -1,6 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/api/problem';
-import { SESSION_KEY } from '@/api/session';
+import { SESSION_KEY } from '@/api/keys';
 
 const MAX_RETRIES = 2;
 

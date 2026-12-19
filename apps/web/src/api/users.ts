@@ -10,9 +10,9 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { api } from '@/api/client';
+import { SESSION_KEY, USERS_KEY } from '@/api/keys';
 import { unwrap } from '@/api/problem';
 
-export const USERS_KEY = ['users'] as const;
 export const PAGE_SIZE = 6;
 
 export function useUsersPage(page: number) {
@@ -56,7 +56,7 @@ export function useUpdateUser() {
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: USERS_KEY }),
-        queryClient.invalidateQueries({ queryKey: ['session'] }),
+        queryClient.invalidateQueries({ queryKey: SESSION_KEY }),
       ]),
   });
 }
