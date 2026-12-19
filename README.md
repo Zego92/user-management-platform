@@ -17,9 +17,11 @@ docker compose up --build
 Open http://localhost:8080. nginx serves the web app and proxies `/api` to the API;
 the API and the database are not published to the host. A one-shot `migrate` service
 applies migrations and, with `SEED=true`, loads demo data before the API starts.
-The API accepts writes only from `localhost` and `127.0.0.1` on `WEB_PORT`; to open the
-app from another host, set `ALLOWED_ORIGINS` in `.env` to a comma-separated list of
-origins.
+Every published port listens on `127.0.0.1` only, because the demo ships known
+passwords, open sign-up and a cookie without `Secure`. To reach the app from another
+machine, set `BIND_ADDRESS=0.0.0.0` and add its origin to `ALLOWED_ORIGINS` (a
+comma-separated list; the default is `localhost` and `127.0.0.1` on `WEB_PORT`). The
+origin check only stops cross-site browser requests; it is not network access control.
 
 Demo data: 36 users (24 active, 12 inactive) and a few sessions. Sign in as
 `admin@example.com` with `SEED_ADMIN_PASSWORD`; every other seeded user has
@@ -100,7 +102,8 @@ Decisions: [client state without a global store](docs/adr/0001-client-state-with
 
 Base path `/api/v1`. Errors follow RFC 9457 (`application/problem+json`). The OpenAPI
 document is generated from the code into `packages/contracts/openapi.json`; CI fails
-when it is out of date.
+when it is out of date. Every operation lists the error statuses it can return with the
+problem details schema, and validation errors add a per-field `errors` array.
 
 | Method | Path                | Auth   | Purpose                                       |
 | ------ | ------------------- | ------ | --------------------------------------------- |
