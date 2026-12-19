@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { ApiProblems } from '@/common/errors/api-problems.decorator.js';
 import { AuthRateLimited } from '@/common/security/auth-rate-limit.js';
 import { ParseUuidIdPipe } from '@/common/validation/parse-uuid-id.pipe.js';
 import type { AuthContext } from './auth-context.js';
@@ -21,6 +22,7 @@ import { SignInDto } from './dto/sign-in.dto.js';
 import { Public } from './public.decorator.js';
 import { SessionCookie } from './session-cookie.js';
 
+@ApiProblems(429, 500)
 @ApiTags('sessions')
 @Controller('sessions')
 export class SessionsController {
@@ -31,6 +33,7 @@ export class SessionsController {
 
   @Public()
   @AuthRateLimited()
+  @ApiProblems(400, 401, 403)
   @Post()
   async signIn(
     @Body() dto: SignInDto,
@@ -42,12 +45,14 @@ export class SessionsController {
   }
 
   @ApiCookieAuth()
+  @ApiProblems(401)
   @Get('current')
   current(@CurrentAuth() auth: AuthContext): AuthResponseDto {
     return toAuthResponse(auth.user, auth.session);
   }
 
   @ApiCookieAuth()
+  @ApiProblems(401, 403)
   @Delete('current')
   @HttpCode(HttpStatus.NO_CONTENT)
   async signOut(
@@ -59,6 +64,7 @@ export class SessionsController {
   }
 
   @ApiCookieAuth()
+  @ApiProblems(400, 401, 403, 404)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async terminate(

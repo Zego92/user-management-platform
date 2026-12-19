@@ -1,6 +1,7 @@
 import { Body, Controller, Post, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { ApiProblems } from '@/common/errors/api-problems.decorator.js';
 import { AuthRateLimited } from '@/common/security/auth-rate-limit.js';
 import { AuthService } from './auth.service.js';
 import { AuthResponseDto, toAuthResponse } from './dto/auth-response.dto.js';
@@ -8,6 +9,7 @@ import { SignUpDto } from './dto/sign-up.dto.js';
 import { Public } from './public.decorator.js';
 import { SessionCookie } from './session-cookie.js';
 
+@ApiProblems(429, 500)
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
@@ -18,6 +20,7 @@ export class AuthController {
 
   @Public()
   @AuthRateLimited()
+  @ApiProblems(400, 403, 409)
   @Post('signup')
   async signUp(
     @Body() dto: SignUpDto,

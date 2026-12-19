@@ -1,3 +1,5 @@
+import type { OpenAPIObject } from '@nestjs/swagger';
+import { buildOpenApiDocument } from '@/openapi/openapi.js';
 import { createUser } from '@tests/factories/user.factory.js';
 import { signIn } from '@tests/helpers/auth.js';
 import {
@@ -5,6 +7,8 @@ import {
   type TestApp,
   WEB_ORIGIN,
 } from '@tests/helpers/test-app.js';
+
+type Operation = NonNullable<OpenAPIObject['paths'][string]['get']>;
 
 describe('Platform', () => {
   let t: TestApp;
@@ -78,6 +82,51 @@ describe('Platform', () => {
 
     expect(signedIn.headers['cache-control']).toBe('no-store');
     expect(anonymous.headers['cache-control']).toBe('no-store');
+  });
+
+  it('documents a problem details response for every error an operation returns', () => {
+    const document = buildOpenApiDocument(t.app, 'sid');
+    const operations = new Map<string, Operation>();
+    for (const [path, item] of Object.entries(document.paths)) {
+      if (!path.startsWith('/api/')) continue;
+      for (const method of ['get', 'post', 'patch', 'delete'] as const) {
+        const operation = item[method];
+        if (operation)
+          operations.set(`${method.toUpperCase()} ${path}`, operation);
+      }
+    }
+    const errorsOf = (name: string) =>
+      Object.keys(operations.get(name)?.responses ?? {})
+        .filter((status) => Number(status) >= 400)
+        .sort();
+
+    for (const [name, operation] of operations) {
+      for (const status of errorsOf(name)) {
+        expect(operation.responses[status], `${name} ${status}`).toHaveProperty(
+          ['content', 'application/problem+json'],
+        );
+      }
+      expect(errorsOf(name), name).toEqual(
+        expect.arrayContaining(['429', '500']),
+      );
+    }
+    expect(errorsOf('PATCH /api/v1/users/{id}')).toEqual([
+      '400',
+      '401',
+      '403',
+      '404',
+      '409',
+      '422',
+      '429',
+      '500',
+    ]);
+    expect(errorsOf('POST /api/v1/sessions')).toEqual([
+      '400',
+      '401',
+      '403',
+      '429',
+      '500',
+    ]);
   });
 
   it('rejects state-changing requests from foreign origins', async () => {
