@@ -95,12 +95,14 @@ Health probes: `/health/live` and `/health/ready` (checks the database).
 
 ### Sessions
 
-The session id from the sign-in or sign-up response identifies the session; the
-browser presents it on every request through the `Set-Cookie` header of that same
-response. The cookie holds a random 256-bit token (HttpOnly, SameSite=Strict, Secure
-behind HTTPS); the database stores only its SHA-256 hash. Sessions expire after 30
-minutes of inactivity and 24 hours in total. Every signed-in user is treated as an
-administrator, as the challenge defines.
+Sign-in and sign-up return the session `id` and set a cookie in the same response. The
+cookie holds a random 256-bit token (HttpOnly, SameSite=Strict, Secure behind HTTPS)
+that resolves to exactly that session, and the browser sends it on every request; the
+database stores only its SHA-256 hash. The `id` itself is not a credential, so a
+script on the page can never read or leak what authenticates the user. Sessions expire
+after 30 minutes of inactivity and 24 hours in total, and end at once on log out,
+termination or deactivation. Every signed-in user is treated as an administrator, as
+the challenge defines. Details and trade-offs: [ADR 3](docs/adr/0003-opaque-sessions-in-an-httponly-cookie.md).
 
 ### Domain rules
 
@@ -109,6 +111,55 @@ administrator, as the challenge defines.
   request reactivates the user.
 - Inactive users cannot create sessions; deactivating a user ends all their sessions.
 - Users cannot deactivate or delete their own account.
+
+These rules are enforced by conditional `UPDATE` statements, so concurrent requests
+cannot bypass them: [ADR 5](docs/adr/0005-domain-rules-as-atomic-conditional-updates.md).
+
+### Data model
+
+```mermaid
+erDiagram
+  users ||--o{ sessions : has
+  users {
+    uuid id PK
+    varchar email UK
+    text password_hash
+    varchar first_name
+    varchar last_name
+    enum status "ACTIVE or INACTIVE"
+    int logins_counter
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  sessions {
+    uuid id PK
+    uuid user_id FK
+    char token_hash UK "SHA-256 of the cookie token"
+    timestamptz created_at
+    timestamptz last_seen_at
+    timestamptz expires_at
+    timestamptz terminated_at "null while open"
+  }
+```
+
+Ids are UUIDv7, so they sort by creation time. Deleting a user deletes their sessions.
+
+## Assumptions
+
+The challenge leaves these points open; this is how the solution reads them.
+
+- Users sign up and sign in with an email and a password. The challenge's user model
+  has neither, but a session needs a credential; the email is unique.
+- Every signed-in user is an administrator. There are no roles.
+- An administrator sets the initial password when creating a user. There is no email
+  verification, invitation or password reset.
+- "Remove a user" is a hard delete; the user's sessions go with it.
+- The logins counter counts successful sign-ins, and sign-up counts as the first one.
+- Session timeouts (30 minutes idle, 24 hours absolute) are our choice; the challenge
+  sets none. All three values are environment variables.
+- The session id from the response identifies the session, and the cookie set by the
+  same response carries its secret token (see [Sessions](#sessions)).
+- Until the user picks a theme, the app follows the system light or dark setting.
 
 ## Quality gates
 
@@ -133,7 +184,7 @@ rewrites the aliases in the built output.
 | Unit          | services, guards, policies, error mapping (coverage threshold 85%)                                                       |
 | Component     | web pages and dialogs with MSW-mocked API (coverage threshold 70%)                                                       |
 | Integration   | every endpoint against PostgreSQL in Testcontainers, including races                                                     |
-| E2E           | every PDF scenario in Playwright against the production compose stack                                                    |
+| E2E           | every challenge scenario in Playwright against the production compose stack                                              |
 | Accessibility | axe-core WCAG 2.2 AA on every page and dialog in both themes, keyboard-only sign-in, dialog focus handling, 375px layout |
 
 Source folders contain no tests. Each app keeps them in `tests/`, mirroring `src`:
@@ -153,3 +204,39 @@ Entries in `.trivyignore` expire, after which the scan fails again and the risk 
 
 Transitive `effect` is pinned to a patched 3.x release through `overrides` in
 `pnpm-workspace.yaml` (GHSA-7589-6fvf-x4pw, pulled in by the Prisma CLI).
+
+## Architecture decisions
+
+| ADR                                                              | Decision                                                   |
+| ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| [1](docs/adr/0001-client-state-without-a-global-store.md)        | Server state in TanStack Query, page in the URL, no Redux  |
+| [2](docs/adr/0002-typed-api-client-from-the-openapi-contract.md) | Web client typed from the generated OpenAPI document       |
+| [3](docs/adr/0003-opaque-sessions-in-an-httponly-cookie.md)      | Opaque server-side sessions in an HttpOnly cookie, not JWT |
+| [4](docs/adr/0004-express-as-the-http-adapter.md)                | Express adapter for NestJS, not Fastify                    |
+| [5](docs/adr/0005-domain-rules-as-atomic-conditional-updates.md) | Domain rules as conditional `UPDATE`s under row locks      |
+| [6](docs/adr/0006-toolchain-and-versions.md)                     | Node.js 26, TypeScript 6, Vitest everywhere, oxlint        |
+
+Deployment on AWS: [docs/deployment-aws.md](docs/deployment-aws.md).
+
+## Known limitations and future improvements
+
+- Authorization has one level: any signed-in user can manage everyone. Roles (admin,
+  operator, read-only) and an audit log of admin actions are the next step for a real
+  back office.
+- No self-service account flows: email verification, invitations, password reset and
+  a forced password change after an admin sets one.
+- Rate limits are kept in memory per API instance. With more than one instance they
+  need a shared store such as Redis.
+- Expired and terminated sessions stay in the table. A scheduled cleanup with a
+  retention period is needed before real traffic.
+- The users list pages with `OFFSET`. That is fine for thousands of rows; for much
+  larger tables keyset pagination on the existing `(created_at, id)` index would keep
+  deep pages fast.
+- Non-browser clients would need a bearer variant of the session token. The guard is
+  the only place to add it.
+- The web app ships as one bundle above Vite's 500 kB warning. Route-level code
+  splitting would cut the first load.
+- Observability is structured logs with request ids and health probes. Metrics and
+  traces (OpenTelemetry) are not wired yet.
+- TypeScript 7 waits until the Nest CLI and `openapi-typescript` support its compiler
+  ([ADR 6](docs/adr/0006-toolchain-and-versions.md)).
