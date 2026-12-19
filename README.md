@@ -17,6 +17,9 @@ docker compose up --build
 Open http://localhost:8080. nginx serves the web app and proxies `/api` to the API;
 the API and the database are not published to the host. A one-shot `migrate` service
 applies migrations and, with `SEED=true`, loads demo data before the API starts.
+The API accepts writes only from `localhost` and `127.0.0.1` on `WEB_PORT`; to open the
+app from another host, set `ALLOWED_ORIGINS` in `.env` to a comma-separated list of
+origins.
 
 Demo data: 36 users (24 active, 12 inactive) and a few sessions. Sign in as
 `admin@example.com` with `SEED_ADMIN_PASSWORD`; every other seeded user has
@@ -43,6 +46,27 @@ After `git pull`, `git pull --rebase` or a branch switch, git hooks keep the loc
 environment in sync: a changed lockfile triggers `pnpm install`, changed Prisma files
 regenerate the client and apply new migrations to the running dev database. The hooks
 only touch the local dev stack; set `HUSKY=0` to skip them.
+
+## Challenge requirements
+
+| Requirement                                                        | Where                                                                                                                                                                                                                           | Tests                                                                                                                               |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| User and Session models with the listed fields                     | [Data model](#data-model), `apps/api/prisma/schema.prisma`                                                                                                                                                                      | `apps/api/tests/integration/users.int-spec.ts`                                                                                      |
+| Create, fetch all, update and remove users                         | `/users` endpoints, [API](#api)                                                                                                                                                                                                 | `apps/api/tests/integration/users.int-spec.ts`                                                                                      |
+| Create and terminate sessions                                      | `/sessions` endpoints, [Sessions](#sessions)                                                                                                                                                                                    | `apps/api/tests/integration/auth.int-spec.ts`, `apps/api/tests/integration/sessions.int-spec.ts`                                    |
+| Creation time never changes, last update time always moves         | `@updatedAt`, update DTO without timestamps                                                                                                                                                                                     | `apps/api/tests/integration/users.int-spec.ts`, `apps/api/tests/integration/auth.int-spec.ts`                                       |
+| Inactive users cannot change first or last name                    | conditional `UPDATE`, [ADR 5](docs/adr/0005-domain-rules-as-atomic-conditional-updates.md)                                                                                                                                      | `apps/api/tests/integration/users.int-spec.ts`, `apps/api/tests/integration/concurrency.int-spec.ts`                                |
+| Inactive users cannot create a session                             | conditional `UPDATE` on sign-in, ADR 5                                                                                                                                                                                          | `apps/api/tests/integration/auth.int-spec.ts`, `apps/api/tests/integration/concurrency.int-spec.ts`, `tests/e2e/specs/auth.spec.ts` |
+| Sign-up by default without a session, welcome page with one        | web routes, [Web app](#web-app)                                                                                                                                                                                                 | `tests/e2e/specs/auth.spec.ts`, `apps/web/tests/component/pages/auth.spec.tsx`                                                      |
+| Switch between sign-up and sign-in                                 | links on both pages                                                                                                                                                                                                             | `tests/e2e/specs/auth.spec.ts`                                                                                                      |
+| Password confirmation checked on the client                        | `signUpSchema` in `apps/web/src/features/auth`                                                                                                                                                                                  | `tests/e2e/specs/auth.spec.ts`, `apps/web/tests/component/pages/auth.spec.tsx`                                                      |
+| Welcome page with `Hello <first name>`, Log Out returns to sign-in | `UsersPage`, `useSignOut`                                                                                                                                                                                                       | `tests/e2e/specs/auth.spec.ts`                                                                                                      |
+| Every request carries the session identifier from the response     | **Deliberate deviation**: the response returns the session `id`; requests carry an HttpOnly cookie bound to exactly that session. See [Sessions](#sessions) and [ADR 3](docs/adr/0003-opaque-sessions-in-an-httponly-cookie.md) | `apps/api/tests/integration/auth.int-spec.ts`, `apps/api/tests/integration/sessions.int-spec.ts`                                    |
+| Dashboard with 6 users per page: list, create, update, delete      | `UsersPage`, `PAGE_SIZE`                                                                                                                                                                                                        | `tests/e2e/specs/users.spec.ts`, `apps/web/tests/component/pages/users.spec.tsx`                                                    |
+| Dashboard only for signed-in users                                 | `SessionGuard` on the API, `RequireAuth` on the web                                                                                                                                                                             | `apps/api/tests/integration/users.int-spec.ts`, `tests/e2e/specs/auth.spec.ts`                                                      |
+| Dark and light theme kept across launches                          | `ThemeToggle`, MUI `useColorScheme` kept in `localStorage`                                                                                                                                                                      | `tests/e2e/specs/theme.spec.ts`, `apps/web/tests/component/shared/ThemeToggle.spec.tsx`                                             |
+| Tests, containers, README                                          | [Quality gates](#quality-gates), `compose.yaml`                                                                                                                                                                                 | CI                                                                                                                                  |
+| Node.js 22+, TypeScript 5+, React 18+, Playwright 1.50+            | Node.js 26, TypeScript 6, React 19, Playwright 1.66                                                                                                                                                                             | CI                                                                                                                                  |
 
 ## Web app
 
@@ -163,15 +187,18 @@ The challenge leaves these points open; this is how the solution reads them.
 
 ## Quality gates
 
-Git hooks and CI run the same scripts:
+Git hooks run only the fast checks; everything slow belongs to CI:
 
-| When       | Command              | Checks                                                                                                                              |
-| ---------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| commit     | `pnpm verify:commit` | format (staged), types, lint, secrets (staged), unit tests                                                                          |
-| push       | `pnpm verify:push`   | unused code, architecture, OpenAPI drift, `pnpm audit`, secrets, Trivy (deps and images), Hadolint, actionlint, integration and e2e |
-| commit-msg | commitlint           | Conventional Commits                                                                                                                |
+| When       | Command                           | Checks                                 |
+| ---------- | --------------------------------- | -------------------------------------- |
+| commit     | lint-staged, `pnpm verify:commit` | format and secrets in staged files     |
+| commit-msg | commitlint                        | Conventional Commits                   |
+| push       | `pnpm verify:push`                | types, lint, unit and component tests  |
+| CI         | per-job `pnpm check:*` / `test:*` | all of the above plus the checks below |
 
-`pnpm verify` runs everything CI runs. CodeQL runs in CI only.
+CI also runs unused code, architecture, OpenAPI drift, `pnpm audit`, secrets in the
+whole history, Trivy (dependencies and images), Hadolint, actionlint, integration and
+e2e tests, and CodeQL. `pnpm verify` runs all of it locally except CodeQL.
 
 Lint fails on any use of a deprecated API and on parent-relative imports. Code
 outside the current folder is imported through the package alias: `@/` for `src`
@@ -179,13 +206,13 @@ and `@tests/` for `tests`, or the package root in e2e. Imports within one folder
 stay `./`, so a module can be moved without touching its internals. The Nest CLI
 rewrites the aliases in the built output.
 
-| Layer         | Scope                                                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Unit          | services, guards, policies, error mapping (coverage threshold 85%)                                                       |
-| Component     | web pages and dialogs with MSW-mocked API (coverage threshold 70%)                                                       |
-| Integration   | every endpoint against PostgreSQL in Testcontainers, including races                                                     |
-| E2E           | every challenge scenario in Playwright against the production compose stack                                              |
-| Accessibility | axe-core WCAG 2.2 AA on every page and dialog in both themes, keyboard-only sign-in, dialog focus handling, 375px layout |
+| Layer         | Scope                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Unit          | services, guards, policies, error mapping (coverage threshold 85%; controllers, repositories and DTOs are left to integration) |
+| Component     | web pages and dialogs with MSW-mocked API (coverage threshold 70%)                                                             |
+| Integration   | every endpoint against PostgreSQL in Testcontainers, including races                                                           |
+| E2E           | every challenge scenario in Playwright against the production compose stack                                                    |
+| Accessibility | axe-core WCAG 2.2 AA on every page and dialog in both themes, keyboard-only sign-in, dialog focus handling, 375px layout       |
 
 Source folders contain no tests. Each app keeps them in `tests/`, mirroring `src`:
 `apps/api/tests/{unit,integration}` with factories and helpers, and
@@ -223,6 +250,13 @@ Deployment on AWS: [docs/deployment-aws.md](docs/deployment-aws.md).
 - Authorization has one level: any signed-in user can manage everyone. Roles (admin,
   operator, read-only) and an audit log of admin actions are the next step for a real
   back office.
+- Sign-up is public because the challenge asks for it, and every account is an admin.
+  In production sign-up would be closed behind a flag or replaced by invitations, with
+  the first admin created by a seed.
+- The `migrate` image is built from the `build` stage, so it carries dev dependencies and
+  sources: `tsx` runs the TypeScript seed. It is a one-shot job with no ports that exits
+  before the API starts. A production pipeline would compile the seed or drop it and
+  ship migrations with production dependencies only.
 - No self-service account flows: email verification, invitations, password reset and
   a forced password change after an admin sets one.
 - Rate limits are kept in memory per API instance. With more than one instance they
