@@ -6,16 +6,25 @@ import Container from '@mui/material/Container';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { Outlet, useNavigate } from 'react-router';
+import { ApiError } from '@/api/problem';
 import { useSignOut } from '@/api/session';
+import { useNotify } from '@/shared/notify';
 import { ThemeToggle } from '@/shared/ThemeToggle';
 
 export function AppLayout() {
   const navigate = useNavigate();
   const signOut = useSignOut();
+  const notify = useNotify();
 
   const handleSignOut = () =>
     signOut.mutate(undefined, {
-      onSettled: () => void navigate('/sign-in', { replace: true }),
+      onSuccess: () => void navigate('/sign-in', { replace: true }),
+      onError: (error) => {
+        const sessionAlreadyEnded =
+          error instanceof ApiError && error.status === 401;
+        if (!sessionAlreadyEnded)
+          notify('Could not log out. Try again.', 'error');
+      },
     });
 
   return (

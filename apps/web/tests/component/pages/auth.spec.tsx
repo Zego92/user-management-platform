@@ -188,4 +188,26 @@ describe('authentication pages', () => {
     expect(member.router.state.location.pathname).toBe('/sign-in');
     expect(signedOut).toBe(true);
   });
+
+  it('stays signed in and says so when the server fails to log out', async () => {
+    signedIn(aSession());
+    usersListAvailable();
+    server.use(
+      http.delete('*/api/v1/sessions/current', () =>
+        problem(500, 'internal', 'Server error.'),
+      ),
+    );
+    const user = userEvent.setup();
+    const { router } = renderApp('/users');
+
+    await user.click(await screen.findByRole('button', { name: 'Log out' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not log out. Try again.',
+    );
+    expect(router.state.location.pathname).toBe('/users');
+    expect(
+      screen.getByRole('heading', { name: 'Hello, Ada' }),
+    ).toBeInTheDocument();
+  });
 });

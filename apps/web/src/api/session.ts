@@ -44,7 +44,7 @@ export function useSignOut() {
     mutationFn: async () => {
       unwrap(await api.DELETE('/api/v1/sessions/current'));
     },
-    onSettled: () => {
+    onSuccess: () => {
       queryClient.removeQueries({ queryKey: USERS_KEY });
       queryClient.setQueryData(SESSION_KEY, null);
     },
