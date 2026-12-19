@@ -72,7 +72,7 @@ describe('Platform', () => {
     expect(response.headers['x-powered-by']).toBeUndefined();
   });
 
-  it('reads timestamps correctly when the database runs in another time zone', async () => {
+  it('reads and writes timestamps correctly when the database runs in another time zone', async () => {
     const admin = new pg.Client({ connectionString: inject('databaseUrl') });
     await admin.connect();
     const { rows } = await admin.query<{ name: string }>(
@@ -84,17 +84,24 @@ describe('Platform', () => {
     );
     const berlin = await createTestApp();
 
-    try {
-      const user = await createUser(berlin.prisma);
+    const storedCreatedAt = async (id: string) => {
       const stored = await admin.query<{ created_at: Date }>(
         'SELECT created_at FROM users WHERE id = $1',
-        [user.id],
+        [id],
       );
-      const read = await berlin.prisma.user.findUniqueOrThrow({
-        where: { id: user.id },
-      });
+      return stored.rows[0]?.created_at;
+    };
 
-      expect(read.createdAt).toEqual(stored.rows[0]?.created_at);
+    try {
+      const byDatabase = await createUser(berlin.prisma);
+      const read = await berlin.prisma.user.findUniqueOrThrow({
+        where: { id: byDatabase.id },
+      });
+      expect(read.createdAt).toEqual(await storedCreatedAt(byDatabase.id));
+
+      const written = new Date('2026-06-01T12:00:00.000Z');
+      const byPrisma = await createUser(berlin.prisma, { createdAt: written });
+      expect(await storedCreatedAt(byPrisma.id)).toEqual(written);
     } finally {
       await berlin.close();
       await admin.query(`ALTER DATABASE ${database} RESET timezone`);
