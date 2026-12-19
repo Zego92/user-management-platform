@@ -19,6 +19,7 @@ const defaults: Record<string, string> = {
   NODE_ENV: 'test',
   LOG_LEVEL: 'silent',
   ALLOWED_ORIGINS: WEB_ORIGIN,
+  COOKIE_SECURE: 'false',
   API_DOCS_ENABLED: 'false',
   API_RATE_LIMIT_PER_MINUTE: '100000',
   AUTH_RATE_LIMIT_PER_MINUTE: '100000',

@@ -20,8 +20,8 @@ const envSchema = z.object({
   DATABASE_URL: z.url(),
   ALLOWED_ORIGINS: originList.default([]),
   TRUST_PROXY: flag.default(false),
-  COOKIE_SECURE: flag.default(false),
-  API_DOCS_ENABLED: flag.default(true),
+  COOKIE_SECURE: flag.default(true),
+  API_DOCS_ENABLED: flag.default(false),
   SESSION_IDLE_TTL_MINUTES: z.coerce.number().int().positive().default(30),
   SESSION_ABSOLUTE_TTL_HOURS: z.coerce.number().int().positive().default(24),
   SESSION_RENEWAL_THRESHOLD_MINUTES: z.coerce

@@ -1,11 +1,12 @@
 import { validateEnv } from '@/config/env.js';
 
+const required = { DATABASE_URL: 'postgresql://u:p@db:5432/app' };
+
 describe('validateEnv', () => {
-  it('applies defaults and parses typed values', () => {
+  it('applies secure defaults and parses typed values', () => {
     const env = validateEnv({
-      DATABASE_URL: 'postgresql://u:p@db:5432/app',
+      ...required,
       ALLOWED_ORIGINS: 'http://a.test, http://b.test,',
-      COOKIE_SECURE: 'true',
       PORT: '4000',
     });
 
@@ -13,11 +14,15 @@ describe('validateEnv', () => {
       NODE_ENV: 'development',
       PORT: 4000,
       COOKIE_SECURE: true,
+      API_DOCS_ENABLED: false,
       TRUST_PROXY: false,
       ALLOWED_ORIGINS: ['http://a.test', 'http://b.test'],
       SESSION_IDLE_TTL_MINUTES: 30,
       SESSION_ABSOLUTE_TTL_HOURS: 24,
       AUTH_RATE_LIMIT_PER_MINUTE: 10,
+    });
+    expect(validateEnv({ ...required, COOKIE_SECURE: 'false' })).toMatchObject({
+      COOKIE_SECURE: false,
     });
   });
 
