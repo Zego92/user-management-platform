@@ -1,10 +1,13 @@
 import type { AuthResponseDto, SignInDto, SignUpDto } from '@ump/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/client';
-import { SESSION_KEY, USERS_KEY } from '@/api/keys';
+import { SESSION_KEY } from '@/api/keys';
+import { clearPrivateCache } from '@/api/private-cache';
 import { unwrap } from '@/api/problem';
 
 type Session = AuthResponseDto;
+
+const SESSION_RECHECK_MS = 30_000;
 
 async function fetchSession(): Promise<Session | null> {
   const result = await api.GET('/api/v1/sessions/current');
@@ -13,10 +16,17 @@ async function fetchSession(): Promise<Session | null> {
 }
 
 export function useSession() {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: SESSION_KEY,
-    queryFn: fetchSession,
-    staleTime: Infinity,
+    queryFn: async () => {
+      const session = await fetchSession();
+      if (!session) clearPrivateCache(queryClient);
+      return session;
+    },
+    staleTime: SESSION_RECHECK_MS,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 }
 
@@ -44,9 +54,6 @@ export function useSignOut() {
     mutationFn: async () => {
       unwrap(await api.DELETE('/api/v1/sessions/current'));
     },
-    onSuccess: () => {
-      queryClient.removeQueries({ queryKey: USERS_KEY });
-      queryClient.setQueryData(SESSION_KEY, null);
-    },
+    onSuccess: () => clearPrivateCache(queryClient),
   });
 }

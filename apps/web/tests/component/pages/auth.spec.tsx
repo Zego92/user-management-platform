@@ -1,7 +1,9 @@
-import { screen, waitFor } from '@testing-library/react';
+import { focusManager } from '@tanstack/react-query';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { USERS_KEY } from '@/api/keys';
 import { renderApp } from '@tests/support/render';
 import {
   aSession,
@@ -209,5 +211,43 @@ describe('authentication pages', () => {
     expect(
       screen.getByRole('heading', { name: 'Hello, Ada' }),
     ).toBeInTheDocument();
+  });
+
+  it('rechecks the session on focus and forgets cached users once it has ended', async () => {
+    signedIn(aSession());
+    server.use(
+      http.get('*/api/v1/users', () =>
+        HttpResponse.json({
+          ...emptyPage,
+          items: [aUser({ firstName: 'Grace' })],
+          total: 1,
+          totalPages: 1,
+        }),
+      ),
+    );
+    const { router, queryClient } = renderApp('/users');
+    expect(
+      await screen.findByRole('button', { name: 'Delete Grace Lovelace' }),
+    ).toBeInTheDocument();
+
+    signedIn(null);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(Date.now() + 31_000);
+      act(() => {
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
+      });
+
+      await waitFor(() =>
+        expect(router.state.location.pathname).toBe('/sign-in'),
+      );
+      expect(
+        queryClient.getQueryCache().findAll({ queryKey: USERS_KEY }),
+      ).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+      focusManager.setFocused(undefined);
+    }
   });
 });
