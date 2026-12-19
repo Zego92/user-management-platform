@@ -74,6 +74,14 @@ describe('users dashboard', () => {
     expect(await screen.findByText('Second Lovelace')).toBeInTheDocument();
     expect(router.state.location.search).toBe('?page=2');
     expect(requested).toEqual([1, 2]);
+
+    await user.click(screen.getByRole('button', { name: 'page 2' }));
+    await router.navigate(-1);
+
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(
+      await screen.findByRole('button', { name: 'Delete Demo Admin' }),
+    ).toBeInTheDocument();
   });
 
   it('replaces stale rows with an error when a page fails, then retries', async () => {

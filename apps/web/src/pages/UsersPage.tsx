@@ -47,10 +47,9 @@ export function UsersPage() {
   const users = useUsersPage(page);
   const [dialog, setDialog] = useState<DialogState>(null);
 
-  const goTo = (next: number) =>
-    setParams(next === 1 ? {} : { page: String(next) }, {
-      replace: next !== page,
-    });
+  const goTo = (next: number) => {
+    if (next !== page) setParams(next === 1 ? {} : { page: String(next) });
+  };
 
   const totalPages = users.data?.totalPages ?? 0;
   useEffect(() => {
