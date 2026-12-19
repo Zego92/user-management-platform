@@ -1,5 +1,5 @@
 import { Controller, Get, VERSION_NEUTRAL } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   HealthCheck,
   HealthCheckService,
@@ -18,12 +18,14 @@ export class HealthController {
     private readonly prisma: PrismaService,
   ) {}
 
+  @ApiOperation({ summary: 'Check that the API process is up' })
   @Get('live')
   @HealthCheck()
   live() {
     return this.health.check([]);
   }
 
+  @ApiOperation({ summary: 'Check that the API can reach the database' })
   @Get('ready')
   @HealthCheck()
   ready() {

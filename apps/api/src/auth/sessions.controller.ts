@@ -9,7 +9,7 @@ import {
   Post,
   Res,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ApiProblems } from '@/common/errors/api-problems.decorator.js';
 import { AuthRateLimited } from '@/common/security/auth-rate-limit.js';
@@ -33,6 +33,7 @@ export class SessionsController {
 
   @Public()
   @AuthRateLimited()
+  @ApiOperation({ summary: 'Sign in' })
   @ApiProblems(400, 401, 403)
   @Post()
   async signIn(
@@ -45,6 +46,7 @@ export class SessionsController {
   }
 
   @ApiCookieAuth()
+  @ApiOperation({ summary: 'Get the current user and session' })
   @ApiProblems(401)
   @Get('current')
   current(@CurrentAuth() auth: AuthContext): AuthResponseDto {
@@ -52,6 +54,7 @@ export class SessionsController {
   }
 
   @ApiCookieAuth()
+  @ApiOperation({ summary: 'Sign out' })
   @ApiProblems(401, 403)
   @Delete('current')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -64,6 +67,7 @@ export class SessionsController {
   }
 
   @ApiCookieAuth()
+  @ApiOperation({ summary: 'End a session by id' })
   @ApiProblems(400, 401, 403, 404)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)

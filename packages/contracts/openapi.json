@@ -80,6 +80,7 @@
             }
           }
         },
+        "summary": "Check that the API process is up",
         "tags": ["health"]
       }
     },
@@ -162,6 +163,7 @@
             }
           }
         },
+        "summary": "Check that the API can reach the database",
         "tags": ["health"]
       }
     },
@@ -256,6 +258,7 @@
             "cookie": []
           }
         ],
+        "summary": "List users, six per page by default",
         "tags": ["users"]
       },
       "post": {
@@ -355,6 +358,7 @@
             "cookie": []
           }
         ],
+        "summary": "Create a user",
         "tags": ["users"]
       }
     },
@@ -445,6 +449,7 @@
             "cookie": []
           }
         ],
+        "summary": "Get a user",
         "tags": ["users"]
       },
       "patch": {
@@ -573,6 +578,7 @@
             "cookie": []
           }
         ],
+        "summary": "Update a user",
         "tags": ["users"]
       },
       "delete": {
@@ -664,6 +670,7 @@
             "cookie": []
           }
         ],
+        "summary": "Delete a user and their sessions",
         "tags": ["users"]
       }
     },
@@ -750,6 +757,7 @@
             }
           }
         },
+        "summary": "Sign up and start a session",
         "tags": ["auth"]
       }
     },
@@ -836,6 +844,7 @@
             }
           }
         },
+        "summary": "Sign in",
         "tags": ["sessions"]
       }
     },
@@ -890,6 +899,7 @@
             "cookie": []
           }
         ],
+        "summary": "Get the current user and session",
         "tags": ["sessions"]
       },
       "delete": {
@@ -945,6 +955,7 @@
             "cookie": []
           }
         ],
+        "summary": "Sign out",
         "tags": ["sessions"]
       }
     },
@@ -1038,6 +1049,7 @@
             "cookie": []
           }
         ],
+        "summary": "End a session by id",
         "tags": ["sessions"]
       }
     }

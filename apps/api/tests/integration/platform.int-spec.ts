@@ -176,6 +176,17 @@ describe('Platform', () => {
     ]);
   });
 
+  it('gives every documented operation a summary', () => {
+    const document = buildOpenApiDocument(t.app, 'sid');
+    const unnamed = Object.entries(document.paths).flatMap(([path, item]) =>
+      (['get', 'post', 'patch', 'delete'] as const)
+        .filter((method) => item[method] && !item[method]?.summary)
+        .map((method) => `${method.toUpperCase()} ${path}`),
+    );
+
+    expect(unnamed).toEqual([]);
+  });
+
   it('rejects state-changing requests from foreign origins', async () => {
     const response = await t.http
       .post('/api/v1/sessions')

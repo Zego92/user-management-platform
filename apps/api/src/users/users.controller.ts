@@ -10,7 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '@/auth/current-auth.decorator.js';
 import type { AuthContext } from '@/auth/auth-context.js';
 import { ApiProblems } from '@/common/errors/api-problems.decorator.js';
@@ -29,6 +29,7 @@ import { UsersService } from './users.service.js';
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
+  @ApiOperation({ summary: 'List users, six per page by default' })
   @ApiProblems(400)
   @Get()
   async list(@Query() query: ListUsersQueryDto): Promise<UsersPageDto> {
@@ -36,6 +37,7 @@ export class UsersController {
     return { ...page, items: page.items.map(toUserResponse) };
   }
 
+  @ApiOperation({ summary: 'Get a user' })
   @ApiProblems(400, 404)
   @Get(':id')
   async get(
@@ -44,12 +46,14 @@ export class UsersController {
     return toUserResponse(await this.users.get(id));
   }
 
+  @ApiOperation({ summary: 'Create a user' })
   @ApiProblems(400, 403, 409)
   @Post()
   async create(@Body() dto: CreateUserDto): Promise<UserResponseDto> {
     return toUserResponse(await this.users.create(dto));
   }
 
+  @ApiOperation({ summary: 'Update a user' })
   @ApiProblems(400, 403, 404, 409, 422)
   @Patch(':id')
   async update(
@@ -60,6 +64,7 @@ export class UsersController {
     return toUserResponse(await this.users.update(auth.user.id, id, dto));
   }
 
+  @ApiOperation({ summary: 'Delete a user and their sessions' })
   @ApiProblems(400, 403, 404)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)

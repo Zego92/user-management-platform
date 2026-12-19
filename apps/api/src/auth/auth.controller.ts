@@ -1,5 +1,5 @@
 import { Body, Controller, Post, Res } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ApiProblems } from '@/common/errors/api-problems.decorator.js';
 import { AuthRateLimited } from '@/common/security/auth-rate-limit.js';
@@ -20,6 +20,7 @@ export class AuthController {
 
   @Public()
   @AuthRateLimited()
+  @ApiOperation({ summary: 'Sign up and start a session' })
   @ApiProblems(400, 403, 409)
   @Post('signup')
   async signUp(
