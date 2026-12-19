@@ -33,4 +33,29 @@ describe('validateEnv', () => {
       /Invalid environment configuration[\s\S]*DATABASE_URL[\s\S]*COOKIE_SECURE/,
     );
   });
+
+  it('treats blank values as unset so compose can pass optional settings', () => {
+    expect(
+      validateEnv({
+        ...required,
+        LOG_LEVEL: '',
+        SESSION_IDLE_TTL_MINUTES: '',
+        AUTH_RATE_LIMIT_PER_MINUTE: '',
+      }),
+    ).toMatchObject({
+      LOG_LEVEL: 'info',
+      SESSION_IDLE_TTL_MINUTES: 30,
+      AUTH_RATE_LIMIT_PER_MINUTE: 10,
+    });
+  });
+
+  it('refuses a renewal threshold that never comes before the idle timeout', () => {
+    expect(() =>
+      validateEnv({
+        ...required,
+        SESSION_IDLE_TTL_MINUTES: '5',
+        SESSION_RENEWAL_THRESHOLD_MINUTES: '5',
+      }),
+    ).toThrow(/SESSION_RENEWAL_THRESHOLD_MINUTES/);
+  });
 });
