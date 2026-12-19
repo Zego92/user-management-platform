@@ -19,6 +19,41 @@ function usersListAvailable() {
   server.use(http.get('*/api/v1/users', () => HttpResponse.json(emptyPage)));
 }
 
+function holdNextSessionCheck(answer: () => Response) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.get(
+      '*/api/v1/sessions/current',
+      async () => {
+        await released;
+        return answer();
+      },
+      { once: true },
+    ),
+  );
+  return release;
+}
+
+async function focusAfterSessionGoesStale(run: () => Promise<void>) {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(Date.now() + 31_000);
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await run();
+  } finally {
+    vi.useRealTimers();
+    focusManager.setFocused(undefined);
+  }
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
 describe('authentication pages', () => {
   it('shows the sign-up page by default when there is no session', async () => {
     signedIn(null);
@@ -249,5 +284,60 @@ describe('authentication pages', () => {
       vi.useRealTimers();
       focusManager.setFocused(undefined);
     }
+  });
+
+  it('keeps a fresh sign-in when an older session check answers 401 late', async () => {
+    signedIn(null);
+    usersListAvailable();
+    const user = userEvent.setup();
+    const { router } = renderApp('/sign-in');
+    await user.type(await screen.findByLabelText('Email'), 'ada@example.com');
+    await user.type(screen.getByLabelText('Password'), 'whatever1');
+    const release = holdNextSessionCheck(() =>
+      problem(401, 'unauthorized', 'Authentication required.'),
+    );
+    server.use(
+      http.post('*/api/v1/sessions', () => HttpResponse.json(aSession())),
+    );
+
+    await focusAfterSessionGoesStale(async () => {
+      await user.click(screen.getByRole('button', { name: 'Sign in' }));
+      await waitFor(() =>
+        expect(router.state.location.pathname).toBe('/users'),
+      );
+      release();
+      await settle();
+    });
+
+    expect(router.state.location.pathname).toBe('/users');
+    expect(
+      screen.getByRole('heading', { name: 'Hello, Ada' }),
+    ).toBeInTheDocument();
+  });
+
+  it('stays signed out when an older session check answers 200 late', async () => {
+    signedIn(aSession());
+    usersListAvailable();
+    server.use(
+      http.delete(
+        '*/api/v1/sessions/current',
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+    );
+    const user = userEvent.setup();
+    const { router } = renderApp('/users');
+    const logOut = await screen.findByRole('button', { name: 'Log out' });
+    const release = holdNextSessionCheck(() => HttpResponse.json(aSession()));
+
+    await focusAfterSessionGoesStale(async () => {
+      await user.click(logOut);
+      await waitFor(() =>
+        expect(router.state.location.pathname).toBe('/sign-in'),
+      );
+      release();
+      await settle();
+    });
+
+    expect(router.state.location.pathname).toBe('/sign-in');
   });
 });
