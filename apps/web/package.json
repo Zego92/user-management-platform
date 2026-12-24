@@ -39,9 +39,9 @@
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
-    "msw": "^3.0.11",
+    "msw": "^3.0.13",
     "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxlint-tsgolint": "^7.1.2000",
     "typescript": "^6.0.3",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
